@@ -117,6 +117,16 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 
 ## 8\. Registro de sesiones
 
+### Cierre de sesión 22/12/2026 — OpenCode / Big Pickle
+
+* Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican); F1.1–F1.10 completos.
+* Decisiones nuevas: ninguna en el cierre (D-033 registrada en F1.4: TypeScript 6.0.3 por compatibilidad con typescript-eslint).
+* Cambios en esquema / variables / endpoints: `GET /api/health` → `{"status":"ok"}`; `.env.example` con variables de docs/02 §5 (valores ficticios); `.env` creado en local e ignorado por Git. Sin tablas de base todavía.
+* Pendientes: F2 en adelante. Las contraseñas y secretos reales los elige y carga el usuario en su `.env` (F2.2), sin compartirlos en el chat.
+* Bloqueos: ninguno.
+* Próximo paso: F2.1 (`db/bootstrap.sql` y `db/README.md`), previo OK del usuario.
+* Verificación del cierre: `npm run check` verde (lint, typecheck, 1 test, build); `git status` limpio; `.env` ignorado y no rastreado; sin secretos en commits.
+
 ### Sesión 22/12/2026 — OpenCode / Big Pickle (F1.10)
 
 * Completado: F1.10 (el usuario creó el repo público `JDMino/mapa-hurtos` y subió `main`; cierre de F1)
