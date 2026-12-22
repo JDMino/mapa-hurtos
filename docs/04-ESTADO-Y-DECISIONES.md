@@ -25,9 +25,9 @@
 
 ## 2\. Resumen del estado
 
-* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentación v3, F0.1 (inspección del entorno), F0.2 (evaluación contra mínimos), F0.4 (servidor PostgreSQL conectado por el usuario), F0.5 (PostGIS 3.7.0 disponible), F0.8 (cuentas recomendadas confirmadas), F0.9 (extensiones de VS Code verificadas), F0.10 (recomendaciones para PC modesta), F1.1 (repositorio local y primer commit), F1.2 (monorepo npm workspaces: `@mapa/web`, `@mapa/api`, `@mapa/shared`), F1.3 (dependencias y Tailwind v4 configurado), F1.4 (calidad y `npm run check` verde).
+* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentación v3, F0.1 (inspección del entorno), F0.2 (evaluación contra mínimos), F0.4 (servidor PostgreSQL conectado por el usuario), F0.5 (PostGIS 3.7.0 disponible), F0.8 (cuentas recomendadas confirmadas), F0.9 (extensiones de VS Code verificadas), F0.10 (recomendaciones para PC modesta), F1.1 (repositorio local y primer commit), F1.2 (monorepo npm workspaces: `@mapa/web`, `@mapa/api`, `@mapa/shared`), F1.3 (dependencias y Tailwind v4 configurado), F1.4 (calidad y `npm run check` verde), F1.5 (`.env.example` y `.env` ignorado por Git).
 * **En curso:** F1 (repositorio y esqueleto).
-* **Próximo paso:** F1.5 (`.env.example` y `.env` ignorado). F0.3, F0.6 y F0.7 no aplican.
+* **Próximo paso:** F1.6 (comandos de OpenCode en `.opencode/commands/`). F0.3, F0.6 y F0.7 no aplican.
 * **Bloqueos:** —
 
 ## 3\. Avance por fase
@@ -49,7 +49,7 @@
 * \[ ] **F14** Siembra y lanzamiento (F14.1–F14.6)
 * \[ ] **F15** Portfolio (F15.1–F15.4)
 
-Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4
+Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5
 
 ## 4\. Registro de decisiones
 
@@ -116,6 +116,14 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas \[AGENTE]/\[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8\. Registro de sesiones
+
+### Sesión 22/12/2026 — OpenCode / Big Pickle (F1.5)
+
+* Completado: F1.5 (`.env.example` con todas las variables de docs/02 §5; `.env` creado como copia y verificado ignorado)
+* Decisiones nuevas: —
+* Cambios en esquema / variables / endpoints: se documentan las variables de entorno en `.env.example` (valores ficticios); aún no hay valores reales cargados.
+* Pendientes o bloqueos: sin bloqueos. `git status` muestra solo `.env.example`; `git check-ignore -v .env` confirma `.gitignore:10`. `npm run check` verde.
+* Próximo paso: F1.6 (comandos de OpenCode)
 
 ### Sesión 22/12/2026 — OpenCode / Big Pickle (F1.4)
 
