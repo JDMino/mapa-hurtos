@@ -10,12 +10,25 @@
   "engines": {
     "node": ">=20"
   },
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w @mapa/api\" \"npm run dev -w @mapa/web\"",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck -w @mapa/shared && npm run typecheck -w @mapa/api && npm run typecheck -w @mapa/web",
+    "test": "vitest run --passWithNoTests",
+    "build": "npm run build -w @mapa/web",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build"
+  },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "concurrently": "^10.1.0",
     "dotenv": "^18.0.10",
     "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
     "prettier": "^3.10.3",
-    "typescript": "^7.1.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
   }
 }

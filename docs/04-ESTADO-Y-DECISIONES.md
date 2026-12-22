@@ -25,9 +25,9 @@
 
 ## 2\. Resumen del estado
 
-* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentación v3, F0.1 (inspección del entorno), F0.2 (evaluación contra mínimos), F0.4 (servidor PostgreSQL conectado por el usuario), F0.5 (PostGIS 3.7.0 disponible), F0.8 (cuentas recomendadas confirmadas), F0.9 (extensiones de VS Code verificadas), F0.10 (recomendaciones para PC modesta), F1.1 (repositorio local y primer commit), F1.2 (monorepo npm workspaces: `@mapa/web`, `@mapa/api`, `@mapa/shared`), F1.3 (dependencias y Tailwind v4 configurado).
+* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentación v3, F0.1 (inspección del entorno), F0.2 (evaluación contra mínimos), F0.4 (servidor PostgreSQL conectado por el usuario), F0.5 (PostGIS 3.7.0 disponible), F0.8 (cuentas recomendadas confirmadas), F0.9 (extensiones de VS Code verificadas), F0.10 (recomendaciones para PC modesta), F1.1 (repositorio local y primer commit), F1.2 (monorepo npm workspaces: `@mapa/web`, `@mapa/api`, `@mapa/shared`), F1.3 (dependencias y Tailwind v4 configurado), F1.4 (calidad y `npm run check` verde).
 * **En curso:** F1 (repositorio y esqueleto).
-* **Próximo paso:** F1.4 (calidad: TS strict, ESLint, Prettier, `.editorconfig`, scripts y `npm run check`). F0.3, F0.6 y F0.7 no aplican.
+* **Próximo paso:** F1.5 (`.env.example` y `.env` ignorado). F0.3, F0.6 y F0.7 no aplican.
 * **Bloqueos:** —
 
 ## 3\. Avance por fase
@@ -49,7 +49,7 @@
 * \[ ] **F14** Siembra y lanzamiento (F14.1–F14.6)
 * \[ ] **F15** Portfolio (F15.1–F15.4)
 
-Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3
+Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4
 
 ## 4\. Registro de decisiones
 
@@ -87,6 +87,7 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |D-030|Hosting y base online|Depende de condiciones vigentes|**Pendiente** (F12.2)|
 |D-031|Nombre definitivo del proyecto|—|**Pendiente** (F9.3)|
 |D-032|Dominio propio o subdominio gratuito de la plataforma|—|**Pendiente** (F13.3)|
+|D-033|TypeScript 6.0.3 (en vez del 7.1.2 de create-vite 9)|`typescript-eslint@8.77` exige `typescript <6.1.0`; mantener ESLint oficial y TS estricto|Tomada|
 
 ## 5\. Preguntas abiertas
 
@@ -115,6 +116,14 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas \[AGENTE]/\[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8\. Registro de sesiones
+
+### Sesión 22/12/2026 — OpenCode / Big Pickle (F1.4)
+
+* Completado: F1.4 (ESLint 10 + typescript-eslint 8.77 + react-hooks, Prettier 3.10, `.editorconfig`, scripts raíz y `npm run check`)
+* Decisiones nuevas: D-033 (TypeScript 6.0.3 por compatibilidad con typescript-eslint)
+* Cambios en esquema / variables / endpoints: —
+* Pendientes o bloqueos: sin bloqueos. Verificación: `npm run check` verde (lint, typecheck, test sin archivos aún, build) y `npm run format:check` verde.
+* Próximo paso: F1.5 (`.env.example` y `.env`)
 
 ### Sesión 22/12/2026 — OpenCode / Big Pickle (F1.3)
 
