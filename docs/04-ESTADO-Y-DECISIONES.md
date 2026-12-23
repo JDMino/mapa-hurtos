@@ -25,16 +25,16 @@
 
 ## 2\. Resumen del estado
 
-* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentación v3, F0.1 (inspección del entorno), F0.2 (evaluación contra mínimos), F0.4 (servidor PostgreSQL conectado por el usuario), F0.5 (PostGIS 3.7.0 disponible), F0.8 (cuentas recomendadas confirmadas), F0.9 (extensiones de VS Code verificadas), F0.10 (recomendaciones para PC modesta), F1.1 (repositorio local y primer commit), F1.2 (monorepo npm workspaces: `@mapa/web`, `@mapa/api`, `@mapa/shared`), F1.3 (dependencias y Tailwind v4 configurado), F1.4 (calidad y `npm run check` verde), F1.5 (`.env.example` y `.env` ignorado por Git), F1.6 (comandos `/siguiente`, `/verificar`, `/cerrar`), F1.7 (`GET /api/health`, proxy `/api` y "API OK"), F1.8 (test de humo con Vitest), F1.9 (commit y estado actualizado), F1.10 (repositorio remoto en GitHub creado por el usuario), F2.1 (`db/bootstrap.sql` y `db/README.md`), F2.2 (bootstrap ejecutado y `.env` completado por el usuario, confirmado).
+* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentación v3, F0.1 (inspección del entorno), F0.2 (evaluación contra mínimos), F0.4 (servidor PostgreSQL conectado por el usuario), F0.5 (PostGIS 3.7.0 disponible), F0.8 (cuentas recomendadas confirmadas), F0.9 (extensiones de VS Code verificadas), F0.10 (recomendaciones para PC modesta), F1.1 (repositorio local y primer commit), F1.2 (monorepo npm workspaces: `@mapa/web`, `@mapa/api`, `@mapa/shared`), F1.3 (dependencias y Tailwind v4 configurado), F1.4 (calidad y `npm run check` verde), F1.5 (`.env.example` y `.env` ignorado por Git), F1.6 (comandos `/siguiente`, `/verificar`, `/cerrar`), F1.7 (`GET /api/health`, proxy `/api` y "API OK"), F1.8 (test de humo con Vitest), F1.9 (commit y estado actualizado), F1.10 (repositorio remoto en GitHub creado por el usuario), F2.1 (`db/bootstrap.sql` y `db/README.md`), F2.2 (bootstrap ejecutado y `.env` completado por el usuario, confirmado), F2.3 (runner `scripts/migrate.mjs` + scripts `db:migrate`/`db:reset:test`).
 * **En curso:** —
-* **Próximo paso:** F2.3 (runner de migraciones `scripts/migrate.mjs`) — pendiente de OK del usuario para avanzar. F0.3, F0.6 y F0.7 no aplican.
-* **Bloqueos:** —
+* **Próximo paso:** F2.4 (migraciones `0001`–`0005`), previo OK del usuario. Antes de correr `db:reset:test` contra `mapa_hurtos_test` hay que confirmar que las extensiones estén creadas en esa base (ver bloqueo).
+* **Bloqueos:** `npm run db:reset:test` falla en este entorno porque `mapa_hurtos_test` no tiene `postgis`/`pgcrypto` instaladas (la conexión owner no tiene permiso para crearlas). Falta ejecutar el paso 2 de F2.2 en la base de test como superusuario.
 
 ## 3\. Avance por fase
 
 * \[x] **F0** Verificación del entorno (F0.1–F0.10)
 * \[x] **F1** Repositorio y esqueleto (F1.1–F1.10)
-* \[ ] **F2** Base de datos local (F2.1–F2.7) — F2.1 y F2.2 hechos
+* \[ ] **F2** Base de datos local (F2.1–F2.7) — F2.1, F2.2 y F2.3 hechos
 * \[ ] **F3** API base (F3.1–F3.5)
 * \[ ] **F4** Mapa (F4.1–F4.8)
 * \[ ] **F5** Filtros (F5.1–F5.4)
@@ -49,7 +49,7 @@
 * \[ ] **F14** Siembra y lanzamiento (F14.1–F14.6)
 * \[ ] **F15** Portfolio (F15.1–F15.4)
 
-Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.7, F1.8, F1.9, F1.10, F2.1, F2.2
+Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.7, F1.8, F1.9, F1.10, F2.1, F2.2, F2.3
 
 ## 4\. Registro de decisiones
 
@@ -116,6 +116,14 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas \[AGENTE]/\[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8\. Registro de sesiones
+
+### Sesión 22/12/2026 — OpenCode / Big Pickle (F2.3)
+
+* Completado: F2.3 (`scripts/migrate.mjs`, scripts `db:migrate` y `db:reset:test`, `db/migrations/.gitkeep`, actualización de `.env.example` y `db/README.md`).
+* Decisiones nuevas: —
+* Cambios en esquema / variables / endpoints: se crea/usa la tabla `schema_migrations` (name PK + applied_at). Runner aplica `db/migrations/*.sql` en orden, en transacción por archivo, idempotente por nombre; usa `DATABASE_URL_OWNER` por defecto y `--url-env`/`--reset` para test. Se documenta `DATABASE_URL_OWNER_TEST` en `.env.example`.
+* Pendientes o bloqueos: **bloqueo parcial para F2.6+**: `npm run db:reset:test` falla porque `mapa_hurtos_test` no tiene `postgis`/`pgcrypto` (el usuario debe ejecutar el paso de extensiones de F2.2 en la base de test como superusuario). `npm run db:migrate` (dev) sí funciona y reporta "No hay migraciones en db/migrations/"; `schema_migrations` quedó creada en `mapa_hurtos_dev`.
+* Próximo paso: F2.4 (migraciones `0001`–`0005`), previo OK del usuario. Antes de F2.6 también habrá que resolver el bloqueo de extensiones en test.
 
 ### Sesión 22/12/2026 — OpenCode / Big Pickle (F2.2 sync)
 

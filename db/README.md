@@ -7,11 +7,11 @@ Este proyecto usa **PostgreSQL + PostGIS locales** (sin Docker). Hay dos bases:
 
 ## Roles
 
-| Rol | Uso | Permisos |
-| --- | --- | --- |
-| `postgres` (superusuario) | bootstrap y extensiones | administración |
-| `mapa_owner` | migraciones y scripts de mantenimiento | dueño de objetos |
-| `mapa_app` | la API en runtime | permisos mínimos (ver `docs/02` §6.5) |
+| Rol                       | Uso                                    | Permisos                              |
+| ------------------------- | -------------------------------------- | ------------------------------------- |
+| `postgres` (superusuario) | bootstrap y extensiones                | administración                        |
+| `mapa_owner`              | migraciones y scripts de mantenimiento | dueño de objetos                      |
+| `mapa_app`                | la API en runtime                      | permisos mínimos (ver `docs/02` §6.5) |
 
 **Nunca** uses `postgres` ni `mapa_owner` como conexión de la API.
 
@@ -50,6 +50,7 @@ DATABASE_URL_OWNER_TEST=postgres://mapa_owner:TU_CLAVE_OWNER@localhost:5432/mapa
 ```
 
 Notas:
+
 - `.env` ya está en `.gitignore`; antes de commitear verificá con `git status` que no aparezca.
 - Si tu usuario/puerto son distintos, ajustalos.
 - Los caracteres especiales en la contraseña deben ir URL-encodeados en la URL (por ejemplo `@` → `%40`).
@@ -64,10 +65,16 @@ Deberías ver `postgis` y `pgcrypto` listadas.
 
 ## Migraciones
 
-Las migraciones SQL numeradas viven en `db/migrations/` y se aplican con el runner del proyecto (F2.3+):
+Las migraciones SQL numeradas viven en `db/migrations/` y se aplican con el runner del proyecto:
 
 ```powershell
 npm run db:migrate
 ```
 
-**Nunca** edites una migración ya aplicada: creá una nueva.
+Para resetear la base de test y reaplicar migraciones desde cero (solo bases cuyo nombre contenga `test`):
+
+```powershell
+npm run db:reset:test
+```
+
+`db:reset:test` exige que `postgis` y `pgcrypto` ya existan en `mapa_hurtos_test` (se crean en el paso 2 como superusuario). **Nunca** edites una migración ya aplicada: creá una nueva.

@@ -17,7 +17,9 @@
     "typecheck": "npm run typecheck -w @mapa/shared && npm run typecheck -w @mapa/api && npm run typecheck -w @mapa/web",
     "test": "vitest run --passWithNoTests",
     "build": "npm run build -w @mapa/web",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:reset:test": "node scripts/migrate.mjs --url-env=DATABASE_URL_OWNER_TEST --reset"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
