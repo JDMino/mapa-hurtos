@@ -39,32 +39,32 @@
 
 **Objetivo:** confirmar qué hay instalado y dejarlo funcionando. El usuario ya tiene Git, Node, PostgreSQL y VS Code (a comprobar). **Sin Docker.**
 
-* \[ ] **F0.1 \[AGENTE] Inspección.** Ejecutar y reportar en una tabla ✓/✗ con la versión de cada uno:
+* \[x] **F0.1 \[AGENTE] Inspección.** Ejecutar y reportar en una tabla ✓/✗ con la versión de cada uno:
 
   * SO y arquitectura: `node -p "process.platform + ' ' + process.arch"` y detectar la shell.
   * `git --version`, `node -v`, `npm -v`, `psql --version`, `code --version` (este último es opcional).
   * `git config --global user.name` y `user.email`.
   * Anotar todo en `docs/04` sección 1.
-* \[ ] **F0.2 \[AGENTE] Evaluar contra los mínimos:** Git cualquiera reciente; **Node: versión LTS vigente** (mínimo 20); **PostgreSQL ≥ 14** (recomendado 15 o superior); **PostGIS** compatible con esa versión. Si algo no cumple: tutorial de actualización (F0.3–F0.6).
-* \[ ] **F0.3 \[TUTORIAL] Si `psql` no se reconoce** (típico en Windows): agregar la carpeta `bin` de PostgreSQL (por ejemplo `C:\\\\Program Files\\\\PostgreSQL\\\\<versión>\\\\bin`) al PATH, **cerrar y abrir** la terminal y reintentar `psql --version`.
-* \[ ] **F0.4 \[TUTORIAL] Comprobar que el servidor PostgreSQL está en marcha.** El usuario ejecuta `psql -U postgres -c "select version();"` (pide su contraseña de `postgres`, que **no se comparte en el chat**). Si no conecta: iniciar el servicio (Windows: `services.msc` → servicio `postgresql-x64-<versión>` → Iniciar; macOS/Linux: según instalación).
-* \[ ] **F0.5 \[TUTORIAL] Comprobar PostGIS.** El usuario ejecuta `psql -U postgres -c "select name, default\\\_version from pg\\\_available\\\_extensions where name = 'postgis';"`. Si no devuelve filas, instalar PostGIS:
+* \[x] **F0.2 \[AGENTE] Evaluar contra los mínimos:** Git cualquiera reciente; **Node: versión LTS vigente** (mínimo 20); **PostgreSQL ≥ 14** (recomendado 15 o superior); **PostGIS** compatible con esa versión. Si algo no cumple: tutorial de actualización (F0.3–F0.6).
+* \[x] **F0.3 \[TUTORIAL] (No aplicaba) Si `psql` no se reconoce** (típico en Windows): agregar la carpeta `bin` de PostgreSQL (por ejemplo `C:\\\\Program Files\\\\PostgreSQL\\\\<versión>\\\\bin`) al PATH, **cerrar y abrir** la terminal y reintentar `psql --version`.
+* \[x] **F0.4 \[TUTORIAL] Comprobar que el servidor PostgreSQL está en marcha.** El usuario ejecuta `psql -U postgres -c "select version();"` (pide su contraseña de `postgres`, que **no se comparte en el chat**). Si no conecta: iniciar el servicio (Windows: `services.msc` → servicio `postgresql-x64-<versión>` → Iniciar; macOS/Linux: según instalación).
+* \[x] **F0.5 \[TUTORIAL] Comprobar PostGIS.** El usuario ejecuta `psql -U postgres -c "select name, default\\\_version from pg\\\_available\\\_extensions where name = 'postgis';"`. Si no devuelve filas, instalar PostGIS:
 
   * Windows: abrir **Application Stack Builder** (viene con PostgreSQL) → elegir el servidor → *Spatial Extensions* → **PostGIS** → instalar con las opciones por defecto.
   * Linux (Debian/Ubuntu): `sudo apt install postgresql-<versión>-postgis-3`.
   * macOS (Homebrew): `brew install postgis`.
   * Repetir la consulta: debe devolver una fila.
-* \[ ] **F0.6 \[TUTORIAL] Si Node es anterior al mínimo:** instalar la versión LTS vigente desde nodejs.org (o `nvm-windows`/`nvm`), reabrir la terminal y comprobar `node -v`.
-* \[ ] **F0.7 \[TUTORIAL] Si falta la identidad de Git:** `git config --global user.name "Tu Nombre"`, `git config --global user.email "tu@email"`, `git config --global init.defaultBranch main`.
-* \[ ] **F0.8 \[TUTORIAL] (Recomendado) Cuentas y herramientas que se usarán más adelante:**
+* \[x] **F0.6 \[TUTORIAL] (No aplicaba) Si Node es anterior al mínimo:** instalar la versión LTS vigente desde nodejs.org (o `nvm-windows`/`nvm`), reabrir la terminal y comprobar `node -v`.
+* \[x] **F0.7 \[TUTORIAL] (No aplicaba) Si falta la identidad de Git:** `git config --global user.name "Tu Nombre"`, `git config --global user.email "tu@email"`, `git config --global init.defaultBranch main`.
+* \[x] **F0.8 \[TUTORIAL] (Recomendado) Cuentas y herramientas que se usarán más adelante:**
 
   * Gestor de contraseñas (ej. Bitwarden) para guardar claves.
   * Una app autenticadora en el celular (Google Authenticator, Aegis, Authy u otra) para el MFA del admin (F8).
   * Cuenta de **MapTiler** (se necesita en F4).
   * Cuenta de **GitHub** (recomendado desde el principio como respaldo remoto del código).
   * Cuenta de **Cloudflare** (más adelante: despliegue y Turnstile real).
-* \[ ] **F0.9 \[TUTORIAL] (Opcional) Extensiones de VS Code:** ESLint, Prettier, Tailwind CSS IntelliSense.
-* \[ ] **F0.10 \[AGENTE] Recomendaciones para una PC modesta** (decirlas al usuario): cerrar programas pesados, correr solo lo necesario (web + API), dejar Playwright para el final, evitar abrir muchas pestañas del navegador de desarrollo.
+* \[x] **F0.9 \[TUTORIAL] (Opcional) Extensiones de VS Code:** ESLint, Prettier, Tailwind CSS IntelliSense.
+* \[x] **F0.10 \[AGENTE] Recomendaciones para una PC modesta** (decirlas al usuario): cerrar programas pesados, correr solo lo necesario (web + API), dejar Playwright para el final, evitar abrir muchas pestañas del navegador de desarrollo.
 
 **Hecho cuando:** la tabla de F0.1 está completa en `docs/04`, `psql` conecta, PostGIS figura disponible y el usuario confirmó las cuentas recomendadas (o las posterga a propósito).
 
@@ -72,20 +72,20 @@
 
 ## F1 · Repositorio y esqueleto
 
-* \[ ] **F1.1 \[AGENTE] Repositorio local:** si no existe, `git init`; crear `.gitignore` (`node\\\_modules`, `dist`, `.env`, `.env.\\\*` salvo `.env.example`, logs, `.DS\\\_Store`); primer commit con `AGENTS.md`, `opencode.json` y `docs/`.
-* \[ ] **F1.2 \[AGENTE] Monorepo con npm workspaces:** `package.json` raíz con `workspaces: \\\["apps/\\\*", "packages/\\\*"]`. Crear `apps/web` (Vite + React + TS), `apps/api` (TypeScript + Hono), `packages/shared`. Usar `npm create vite@latest` con las opciones no interactivas disponibles.
-* \[ ] **F1.3 \[AGENTE] Dependencias** (verificar versiones vigentes al instalar):
+* \[x] **F1.1 \[AGENTE] Repositorio local:** si no existe, `git init`; crear `.gitignore` (`node\\\_modules`, `dist`, `.env`, `.env.\\\*` salvo `.env.example`, logs, `.DS\\\_Store`); primer commit con `AGENTS.md`, `opencode.json` y `docs/`.
+* \[x] **F1.2 \[AGENTE] Monorepo con npm workspaces:** `package.json` raíz con `workspaces: \\\["apps/\\\*", "packages/\\\*"]`. Crear `apps/web` (Vite + React + TS), `apps/api` (TypeScript + Hono), `packages/shared`. Usar `npm create vite@latest` con las opciones no interactivas disponibles.
+* \[x] **F1.3 \[AGENTE] Dependencias** (verificar versiones vigentes al instalar):
 
   * web: `maplibre-gl`, `@tanstack/react-query`, `react-router-dom`, `zod`, Tailwind CSS (guía oficial para Vite).
   * api: `hono`, `@hono/node-server`, `zod`, `postgres` (o `pg`), `bcryptjs`, `otplib`, `qrcode`, `tsx`.
   * raíz (dev): `typescript`, `vitest`, `eslint`, `prettier`, `concurrently`, `dotenv`.
-* \[ ] **F1.4 \[AGENTE] Calidad:** TypeScript `strict`, ESLint, Prettier, `.editorconfig`; scripts de la sección 4 de `docs/02` (los que apliquen ahora); `npm run check` ejecuta lint + typecheck + test + build.
-* \[ ] **F1.5 \[AGENTE] `.env.example`** con todas las variables de `docs/02` §5 y valores de ejemplo **no reales**; crear `.env` copiándolo y **verificar con `git status` que `.env` no aparece**.
-* \[ ] **F1.6 \[AGENTE] Comandos de OpenCode:** crear `.opencode/commands/siguiente.md`, `cerrar.md` y `verificar.md` con el contenido de `docs/05` §5.
-* \[ ] **F1.7 \[AGENTE] "Hola mundo" de punta a punta:** `GET /api/health` en la API; proxy `/api` → `8787` en Vite; la página web muestra "API OK". `npm run dev` levanta ambos.
-* \[ ] **F1.8 \[AGENTE] Test de humo** de la API (`app.request('/api/health')`) con Vitest.
-* \[ ] **F1.9 \[AGENTE] Commit** y marcar el paso en `docs/04`.
-* \[ ] **F1.10 \[TUTORIAL] (Recomendado) Repositorio remoto en GitHub:** crear repo vacío (público, sin README), agregar el remoto y hacer el primer `git push`. Explicar autenticación (GitHub CLI `gh auth login` o administrador de credenciales).
+* \[x] **F1.4 \[AGENTE] Calidad:** TypeScript `strict`, ESLint, Prettier, `.editorconfig`; scripts de la sección 4 de `docs/02` (los que apliquen ahora); `npm run check` ejecuta lint + typecheck + test + build.
+* \[x] **F1.5 \[AGENTE] `.env.example`** con todas las variables de `docs/02` §5 y valores de ejemplo **no reales**; crear `.env` copiándolo y **verificar con `git status` que `.env` no aparece**.
+* \[x] **F1.6 \[AGENTE] Comandos de OpenCode:** crear `.opencode/commands/siguiente.md`, `cerrar.md` y `verificar.md` con el contenido de `docs/05` §5.
+* \[x] **F1.7 \[AGENTE] "Hola mundo" de punta a punta:** `GET /api/health` en la API; proxy `/api` → `8787` en Vite; la página web muestra "API OK". `npm run dev` levanta ambos.
+* \[x] **F1.8 \[AGENTE] Test de humo** de la API (`app.request('/api/health')`) con Vitest.
+* \[x] **F1.9 \[AGENTE] Commit** y marcar el paso en `docs/04`.
+* \[x] **F1.10 \[TUTORIAL] (Recomendado) Repositorio remoto en GitHub:** crear repo vacío (público, sin README), agregar el remoto y hacer el primer `git push`. Explicar autenticación (GitHub CLI `gh auth login` o administrador de credenciales).
 
 **Hecho cuando:** `npm run dev` muestra "API OK" en el navegador y `npm run check` pasa.
 
@@ -93,10 +93,10 @@
 
 ## F2 · Base de datos local
 
-* \[ ] **F2.1 \[AGENTE] Escribir `db/bootstrap.sql`** (doc 02 §6.1) y `db/README.md` explicando cómo usarlo.
-* \[ ] **F2.2 \[TUTORIAL] Ejecutar el bootstrap como superusuario.** El usuario elige dos contraseñas (una para `mapa\\\_owner` y otra para `mapa\\\_app`), las guarda en su gestor, corre `psql -U postgres -v owner\\\_pw="'...'" -v app\\\_pw="'...'" -f db/bootstrap.sql` y luego, en cada base (`mapa\\\_hurtos\\\_dev` y `mapa\\\_hurtos\\\_test`), `create extension if not exists postgis; create extension if not exists pgcrypto;`. Después completa **él mismo** las variables `DATABASE\\\_URL\\\*` en su `.env` (el agente le indica el formato, sin ver las claves).
-* \[ ] **F2.3 \[AGENTE] Runner de migraciones** `scripts/migrate.mjs`: aplica en orden `db/migrations/\\\*.sql`, registra en `schema\\\_migrations`, usa `DATABASE\\\_URL\\\_OWNER`, cada migración en transacción, es idempotente por nombre. Scripts `db:migrate` y `db:reset:test`.
-* \[ ] **F2.4 \[AGENTE] Migraciones** `0001`–`0005` según `docs/02` §6.2–6.5 (una por tema). Aplicar en `mapa\\\_hurtos\\\_dev`.
+* \[x] **F2.1 \[AGENTE] Escribir `db/bootstrap.sql`** (doc 02 §6.1) y `db/README.md` explicando cómo usarlo.
+* \[x] **F2.2 \[TUTORIAL] Ejecutar el bootstrap como superusuario.** El usuario elige dos contraseñas (una para `mapa\\\_owner` y otra para `mapa\\\_app`), las guarda en su gestor, corre `psql -U postgres -v owner\\\_pw="'...'" -v app\\\_pw="'...'" -f db/bootstrap.sql` y luego, en cada base (`mapa\\\_hurtos\\\_dev` y `mapa\\\_hurtos\\\_test`), `create extension if not exists postgis; create extension if not exists pgcrypto;`. Después completa **él mismo** las variables `DATABASE\\\_URL\\\*` en su `.env` (el agente le indica el formato, sin ver las claves).
+* \[x] **F2.3 \[AGENTE] Runner de migraciones** `scripts/migrate.mjs`: aplica en orden `db/migrations/\\\*.sql`, registra en `schema\\\_migrations`, usa `DATABASE\\\_URL\\\_OWNER`, cada migración en transacción, es idempotente por nombre. Scripts `db:migrate` y `db:reset:test`.
+* \[x] **F2.4 \[AGENTE] Migraciones** `0001`–`0005` según `docs/02` §6.2–6.5 (una por tema). Aplicar en `mapa\\\_hurtos\\\_dev`.
 * \[ ] **F2.5 \[AGENTE] Semillas de desarrollo:** `scripts/seed.mjs` con \~150 reportes ficticios dentro de la geocerca (focos, fechas del último año, varios estados incluyendo `pending`). Marcados como datos de prueba; **nunca** correr contra producción.
 * \[ ] **F2.6 \[AGENTE] Pruebas de base de datos** contra `mapa\\\_hurtos\\\_test`: el rol `mapa\\\_app` no puede modificar ni borrar `admin\\\_audit\\\_log`; el trigger de votos cuenta y pasa a `pending`; `reports\\\_in\\\_range` filtra bien; `public\\\_reports` no expone columnas sensibles.
 * \[ ] **F2.7 \[AGENTE] Script de purga** `scripts/purge.mjs` (doc 02 §6.6) con prueba.
