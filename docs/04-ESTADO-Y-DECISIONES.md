@@ -25,16 +25,16 @@
 
 ## 2\. Resumen del estado
 
-* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentación v3, F0.1 (inspección del entorno), F0.2 (evaluación contra mínimos), F0.4 (servidor PostgreSQL conectado por el usuario), F0.5 (PostGIS 3.7.0 disponible), F0.8 (cuentas recomendadas confirmadas), F0.9 (extensiones de VS Code verificadas), F0.10 (recomendaciones para PC modesta), F1.1 (repositorio local y primer commit), F1.2 (monorepo npm workspaces: `@mapa/web`, `@mapa/api`, `@mapa/shared`), F1.3 (dependencias y Tailwind v4 configurado), F1.4 (calidad y `npm run check` verde), F1.5 (`.env.example` y `.env` ignorado por Git), F1.6 (comandos `/siguiente`, `/verificar`, `/cerrar`), F1.7 (`GET /api/health`, proxy `/api` y "API OK"), F1.8 (test de humo con Vitest), F1.9 (commit y estado actualizado), F1.10 (repositorio remoto en GitHub creado por el usuario).
+* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentación v3, F0.1 (inspección del entorno), F0.2 (evaluación contra mínimos), F0.4 (servidor PostgreSQL conectado por el usuario), F0.5 (PostGIS 3.7.0 disponible), F0.8 (cuentas recomendadas confirmadas), F0.9 (extensiones de VS Code verificadas), F0.10 (recomendaciones para PC modesta), F1.1 (repositorio local y primer commit), F1.2 (monorepo npm workspaces: `@mapa/web`, `@mapa/api`, `@mapa/shared`), F1.3 (dependencias y Tailwind v4 configurado), F1.4 (calidad y `npm run check` verde), F1.5 (`.env.example` y `.env` ignorado por Git), F1.6 (comandos `/siguiente`, `/verificar`, `/cerrar`), F1.7 (`GET /api/health`, proxy `/api` y "API OK"), F1.8 (test de humo con Vitest), F1.9 (commit y estado actualizado), F1.10 (repositorio remoto en GitHub creado por el usuario), F2.1 (`db/bootstrap.sql` y `db/README.md`).
 * **En curso:** —
-* **Próximo paso:** F2.1 (`db/bootstrap.sql` y `db/README.md`) — a la espera del OK del usuario. F0.3, F0.6 y F0.7 no aplican.
+* **Próximo paso:** F2.2 [TUTORIAL] (ejecutar bootstrap como superusuario y completar `.env` local). F0.3, F0.6 y F0.7 no aplican.
 * **Bloqueos:** —
 
 ## 3\. Avance por fase
 
 * \[x] **F0** Verificación del entorno (F0.1–F0.10)
 * \[x] **F1** Repositorio y esqueleto (F1.1–F1.10)
-* \[ ] **F2** Base de datos local (F2.1–F2.7)
+* \[ ] **F2** Base de datos local (F2.1–F2.7) — F2.1 hecho
 * \[ ] **F3** API base (F3.1–F3.5)
 * \[ ] **F4** Mapa (F4.1–F4.8)
 * \[ ] **F5** Filtros (F5.1–F5.4)
@@ -49,7 +49,7 @@
 * \[ ] **F14** Siembra y lanzamiento (F14.1–F14.6)
 * \[ ] **F15** Portfolio (F15.1–F15.4)
 
-Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.7, F1.8, F1.9, F1.10
+Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.7, F1.8, F1.9, F1.10, F2.1
 
 ## 4\. Registro de decisiones
 
@@ -116,6 +116,14 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas \[AGENTE]/\[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8\. Registro de sesiones
+
+### Sesión 22/12/2026 — OpenCode / Big Pickle (F2.1)
+
+* Completado: F2.1 (`db/bootstrap.sql` y `db/README.md` según docs/02 §6.1)
+* Decisiones nuevas: —
+* Cambios en esquema / variables / endpoints: se agregan artefactos de bootstrap (`mapa_owner`, `mapa_app`, bases `mapa_hurtos_dev`/`mapa_hurtos_test`); extensiones PostGIS/pgcrypto quedan para ejecutar en F2.2. Sin tablas ni endpoints nuevos.
+* Pendientes o bloqueos: sin bloqueos. F2.2 requiere acción manual del usuario (elegir contraseñas y ejecutar bootstrap).
+* Próximo paso: F2.2 [TUTORIAL] (ejecutar bootstrap y completar `.env` local).
 
 ### Cierre de sesión 22/12/2026 — OpenCode / Big Pickle
 
