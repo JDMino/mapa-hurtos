@@ -98,7 +98,7 @@
 * \[x] **F2.3 \[AGENTE] Runner de migraciones** `scripts/migrate.mjs`: aplica en orden `db/migrations/\\\*.sql`, registra en `schema\\\_migrations`, usa `DATABASE\\\_URL\\\_OWNER`, cada migración en transacción, es idempotente por nombre. Scripts `db:migrate` y `db:reset:test`.
 * \[x] **F2.4 \[AGENTE] Migraciones** `0001`–`0005` según `docs/02` §6.2–6.5 (una por tema). Aplicar en `mapa\\\_hurtos\\\_dev`.
 * \[ ] **F2.5 \[AGENTE] Semillas de desarrollo:** `scripts/seed.mjs` con \~150 reportes ficticios dentro de la geocerca (focos, fechas del último año, varios estados incluyendo `pending`). Marcados como datos de prueba; **nunca** correr contra producción.
-* \[ ] **F2.6 \[AGENTE] Pruebas de base de datos** contra `mapa\\\_hurtos\\\_test`: el rol `mapa\\\_app` no puede modificar ni borrar `admin\\\_audit\\\_log`; el trigger de votos cuenta y pasa a `pending`; `reports\\\_in\\\_range` filtra bien; `public\\\_reports` no expone columnas sensibles.
+* \[x] **F2.6 \[AGENTE] Pruebas de base de datos** contra `mapa\\\_hurtos\\\_test`: el rol `mapa\\\_app` no puede modificar ni borrar `admin\\\_audit\\\_log`; el trigger de votos cuenta y pasa a `pending`; `reports\\\_in\\\_range` filtra bien; `public\\\_reports` no expone columnas sensibles.
 * \[ ] **F2.7 \[AGENTE] Script de purga** `scripts/purge.mjs` (doc 02 §6.6) con prueba.
 
 **Hecho cuando:** `npm run db:migrate` y `npm run db:seed` funcionan, y los tests de base pasan.
