@@ -73,7 +73,8 @@ Scripts raíz esperados: `dev` (web + api), `check`, `lint`, `typecheck`, `test`
 |---|---|
 | `DATABASE_URL` | Conexión con rol `mapa_app` (runtime) |
 | `DATABASE_URL_OWNER` | Conexión con rol `mapa_owner` (migraciones y scripts) |
-| `DATABASE_URL_TEST` | Base de pruebas |
+| `DATABASE_URL_TEST` | Conexión a base de pruebas con rol `mapa_app` (runtime/tests) |
+| `DATABASE_URL_OWNER_TEST` | Conexión a base de pruebas con rol `mapa_owner` (migraciones/reset de test) |
 | `HASH_PEPPER` | Pepper del hash de IP (aleatorio largo) |
 | `SESSION_SECRET` | Firma/derivación de sesión |
 | `TOTP_ENC_KEY` | Clave para cifrar el secreto TOTP en la base (32 bytes en base64) |
