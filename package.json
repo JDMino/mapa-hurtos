@@ -20,7 +20,8 @@
     "check": "npm run lint && npm run typecheck && npm run test && npm run build",
     "db:migrate": "node scripts/migrate.mjs",
     "db:reset:test": "node scripts/migrate.mjs --url-env=DATABASE_URL_OWNER_TEST --reset",
-    "db:seed": "node scripts/seed.mjs"
+    "db:seed": "node scripts/seed.mjs",
+    "job:purge": "node scripts/purge.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

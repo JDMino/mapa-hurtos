@@ -97,9 +97,9 @@
 * \[x] **F2.2 \[TUTORIAL] Ejecutar el bootstrap como superusuario.** El usuario elige dos contraseñas (una para `mapa\\\_owner` y otra para `mapa\\\_app`), las guarda en su gestor, corre `psql -U postgres -v owner\\\_pw="'...'" -v app\\\_pw="'...'" -f db/bootstrap.sql` y luego, en cada base (`mapa\\\_hurtos\\\_dev` y `mapa\\\_hurtos\\\_test`), `create extension if not exists postgis; create extension if not exists pgcrypto;`. Después completa **él mismo** las variables `DATABASE\\\_URL\\\*` en su `.env` (el agente le indica el formato, sin ver las claves).
 * \[x] **F2.3 \[AGENTE] Runner de migraciones** `scripts/migrate.mjs`: aplica en orden `db/migrations/\\\*.sql`, registra en `schema\\\_migrations`, usa `DATABASE\\\_URL\\\_OWNER`, cada migración en transacción, es idempotente por nombre. Scripts `db:migrate` y `db:reset:test`.
 * \[x] **F2.4 \[AGENTE] Migraciones** `0001`–`0005` según `docs/02` §6.2–6.5 (una por tema). Aplicar en `mapa\\\_hurtos\\\_dev`.
-* \[ ] **F2.5 \[AGENTE] Semillas de desarrollo:** `scripts/seed.mjs` con \~150 reportes ficticios dentro de la geocerca (focos, fechas del último año, varios estados incluyendo `pending`). Marcados como datos de prueba; **nunca** correr contra producción.
+* \[x] **F2.5 \[AGENTE] Semillas de desarrollo:** `scripts/seed.mjs` con \~150 reportes ficticios dentro de la geocerca (focos, fechas del último año, varios estados incluyendo `pending`). Marcados como datos de prueba; **nunca** correr contra producción.
 * \[x] **F2.6 \[AGENTE] Pruebas de base de datos** contra `mapa\\\_hurtos\\\_test`: el rol `mapa\\\_app` no puede modificar ni borrar `admin\\\_audit\\\_log`; el trigger de votos cuenta y pasa a `pending`; `reports\\\_in\\\_range` filtra bien; `public\\\_reports` no expone columnas sensibles.
-* \[ ] **F2.7 \[AGENTE] Script de purga** `scripts/purge.mjs` (doc 02 §6.6) con prueba.
+* \[x] **F2.7 \[AGENTE] Script de purga** `scripts/purge.mjs` (doc 02 §6.6) con prueba.
 
 **Hecho cuando:** `npm run db:migrate` y `npm run db:seed` funcionan, y los tests de base pasan.
 

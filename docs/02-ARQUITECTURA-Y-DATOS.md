@@ -304,10 +304,11 @@ grant usage, select on all sequences in schema public to mapa_app;
 
 ### 6.6 Purgas programadas (`scripts/purge.mjs` y `POST /api/internal/purge`)
 
-- Anular `reporter_hash`, `voter_hash` y `requester_hash` con más de 7 días.
-- Anular `contact_email` de bajas resueltas hace más de 90 días.
-- Borrar sesiones vencidas y `auth_attempts` de más de 1 día.
-Local: ejecución manual con `npm run job:purge`. Online: programada (ver sección 10).
+- Anular `reporter_hash` y `requester_hash` con m?s de 7 d?as.
+- Purgar huella de votos viejos (> 7 d?as): se eliminan filas de `report_votes` (el `voter_hash` es NOT NULL y parte de la PK; los contadores ya quedaron materializados en `reports`).
+- Anular `contact_email` de bajas cerradas (`accepted`/`rejected`) con `resolved_at` de m?s de 90 d?as.
+- Borrar sesiones vencidas y `auth_attempts` de m?s de 1 d?a.
+Local: ejecuci?n manual con `npm run job:purge`. Online: programada (ver secci?n 10).
 
 ## 7. API: endpoints
 

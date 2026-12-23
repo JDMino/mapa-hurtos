@@ -34,7 +34,7 @@
 
 * \[x] **F0** Verificaci├│n del entorno (F0.1뿯½뿯½뿯½F0.10)
 * \[x] **F1** Repositorio y esqueleto (F1.1뿯½뿯½뿯½F1.10)
-* [ ] **F2** Base de datos local (F2.1?F2.7) ? F2.1 a F2.6 hechos
+* [x] **F2** Base de datos local (F2.1?F2.7) ? completa
 * \[ ] **F3** API base (F3.1뿯½뿯½뿯½F3.5)
 * \[ ] **F4** Mapa (F4.1뿯½뿯½뿯½F4.8)
 * \[ ] **F5** Filtros (F5.1뿯½뿯½뿯½F5.4)
@@ -49,7 +49,7 @@
 * \[ ] **F14** Siembra y lanzamiento (F14.1뿯½뿯½뿯½F14.6)
 * \[ ] **F15** Portfolio (F15.1뿯½뿯½뿯½F15.4)
 
-Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.7, F1.8, F1.9, F1.10, F2.1, F2.2, F2.3, F2.4, F2.5, F2.6
+Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.7, F1.8, F1.9, F1.10, F2.1, F2.2, F2.3, F2.4, F2.5, F2.6, F2.7
 
 ## 4\. Registro de decisiones
 
@@ -120,6 +120,15 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 
 
 
+
+
+### Sesi?n 22/12/2026 ? OpenCode / Big Pickle (F2.7)
+
+* Completado: F2.7 (`scripts/purge.mjs` + script `job:purge`, prueba real contra `mapa_hurtos_test`).
+* Decisiones nuevas: la purga de `report_votes` elimina filas >7 d?as (no nulifica `voter_hash`) porque `voter_hash` es NOT NULL y parte de la PK; los contadores ya est?n materializados en `reports`. `contact_email` se limpia en bajas cerradas (`accepted`/`rejected`) con `resolved_at` > 90 d?as.
+* Cambios en esquema / variables / endpoints: sin cambios de esquema. Nuevo comando `npm run job:purge`.
+* Pendientes o bloqueos: sin bloqueos.
+* Pr?ximo paso: F3.1 (API base), previo OK del usuario. Fase 2 completa.
 ### Sesi?n 22/12/2026 ? OpenCode / Big Pickle (F2.6)
 
 * Completado: F2.6 (pruebas de base de datos en `tests/db.test.ts` contra `mapa_hurtos_test`).
