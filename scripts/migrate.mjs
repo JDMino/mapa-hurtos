@@ -73,18 +73,26 @@ async function ensureExtensions(sql) {
 
 async function resetTestSchema(sql) {
   // No dropeamos el schema public: eso eliminaría extensiones instaladas por superusuario.
-  // En su lugar borramos objetos creados por migraciones, preservando extensiones.
+  // En su lugar borramos objetos creados por migraciones, preservando objetos de extensiones.
   await sql.unsafe(`
     DO $$ DECLARE r record;
     BEGIN
       FOR r IN (
-        SELECT tablename AS name FROM pg_tables WHERE schemaname = 'public'
+        SELECT c.relname AS name
+        FROM pg_class c
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')
+          AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = c.oid AND d.deptype = 'e')
       ) LOOP
         EXECUTE format('DROP TABLE IF EXISTS public.%I CASCADE', r.name);
       END LOOP;
 
       FOR r IN (
-        SELECT viewname AS name FROM pg_views WHERE schemaname = 'public'
+        SELECT c.relname AS name
+        FROM pg_class c
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND c.relkind IN ('v', 'm')
+          AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = c.oid AND d.deptype = 'e')
       ) LOOP
         EXECUTE format('DROP VIEW IF EXISTS public.%I CASCADE', r.name);
       END LOOP;
@@ -110,16 +118,11 @@ async function resetTestSchema(sql) {
       END LOOP;
 
       FOR r IN (
-        SELECT sequence_name AS name
-        FROM information_schema.sequences
-        WHERE sequence_schema = 'public'
-          AND NOT EXISTS (
-            SELECT 1
-            FROM pg_depend d
-            JOIN pg_class c ON c.oid = d.objid
-            JOIN pg_namespace n ON n.oid = c.relnamespace
-            WHERE d.deptype = 'e' AND n.nspname = 'public' AND c.relname = sequence_name
-          )
+        SELECT c.relname AS name
+        FROM pg_class c
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND c.relkind = 'S'
+          AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = c.oid AND d.deptype = 'e')
       ) LOOP
         EXECUTE format('DROP SEQUENCE IF EXISTS public.%I CASCADE', r.name);
       END LOOP;
