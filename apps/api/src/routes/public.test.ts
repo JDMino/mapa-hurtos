@@ -50,7 +50,7 @@ describe('public routes', () => {
           reporting_enabled: true,
           voting_enabled: false,
           banner_text: 'Aviso',
-          // extra field should not leak if present
+          // campo extra no debe filtrarse
           secret: 'nope',
         },
       }),
@@ -67,15 +67,20 @@ describe('public routes', () => {
 
   it('GET /api/reports valida filtros', async () => {
     const app = createApp({ appOrigin: 'http://localhost:5173', db: makeFakeDb({}) })
-    const res = await app.request('/api/reports?dias=0')
-    expect(res.status).toBe(400)
-    expect(await res.json()).toEqual({ error: 'invalid_filters' })
-  })
 
-  it('GET /api/reports rechaza tipo invalido', async () => {
-    const app = createApp({ appOrigin: 'http://localhost:5173', db: makeFakeDb({}) })
-    const res = await app.request('/api/reports?tipos=robo_persona,no_existe')
-    expect(res.status).toBe(400)
+    for (const url of [
+      '/api/reports?dias=0',
+      '/api/reports?dias=-1',
+      '/api/reports?dias=366',
+      '/api/reports?dias=abc',
+      '/api/reports?franja=madrugada',
+      '/api/reports?violencia=extrema',
+      '/api/reports?tipos=robo_persona,no_existe',
+    ]) {
+      const res = await app.request(url)
+      expect(res.status, `url ${url}`).toBe(400)
+      expect(await res.json()).toEqual({ error: 'invalid_filters' })
+    }
   })
 
   it('GET /api/reports devuelve lista blanca y pasa filtros a reports_in_range', async () => {
@@ -86,8 +91,10 @@ describe('public routes', () => {
         lastCall: capture,
         reportRows: [{
           ...baseReport,
-          reporter_hash: 'SECRET',
-          admin_note: 'SECRET',
+          reporter_hash: 'SECRET_HASH',
+          admin_note: 'SECRET_NOTE',
+          contact_email: 'secret@example.com',
+          requester_hash: 'SECRET_REQ',
         }],
       }),
     })
@@ -97,8 +104,30 @@ describe('public routes', () => {
     const body = await res.json() as { items: Record<string, unknown>[]; count: number }
     expect(body.count).toBe(1)
     expect(body.items[0]).toEqual(baseReport)
+
+    const keys = Object.keys(body.items[0] ?? {}).sort()
+    expect(keys).toEqual([
+      'confirmations',
+      'crime_type',
+      'denounced',
+      'id',
+      'lat',
+      'lng',
+      'modus',
+      'occurred_on',
+      'offenders',
+      'place_type',
+      'source',
+      'source_url',
+      'stolen_item',
+      'time_band',
+      'violence',
+      'weight',
+    ])
     expect(body.items[0]).not.toHaveProperty('reporter_hash')
     expect(body.items[0]).not.toHaveProperty('admin_note')
+    expect(body.items[0]).not.toHaveProperty('contact_email')
+    expect(body.items[0]).not.toHaveProperty('requester_hash')
     expect(capture.args).toEqual([7, ['robo_persona', 'comercio'], 'noche', 'con_arma'])
   })
 
