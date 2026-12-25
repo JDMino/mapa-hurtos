@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { Map as MapLibreMap, NavigationControl, ScaleControl } from 'maplibre-gl'
+import { Map as MapLibreMap, NavigationControl, ScaleControl, setWorkerUrl } from 'maplibre-gl'
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import type { FeatureCollection, Polygon } from 'geojson'
 import { GRAN_RESISTENCIA_BBOX, GRAN_RESISTENCIA_CENTER } from '@mapa/shared'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -8,6 +9,9 @@ type MapViewProps = {
   className?: string
   onLoad?: (map: MapLibreMap) => void
 }
+
+// Vite preempaqueta maplibre-gl en dev y la URL relativa del worker deja de existir.
+setWorkerUrl(maplibreWorkerUrl)
 
 // Margen adicional sobre la geocerca para permitir pan sin salir del área de cobertura.
 const BOUNDS_MARGIN = 0.02
