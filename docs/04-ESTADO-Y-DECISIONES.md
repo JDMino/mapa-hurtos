@@ -2,7 +2,7 @@
 
 > \\\*\\\*Fuente de verdad del progreso.\\\*\\\* El agente lo lee al empezar cada sesi├│n y lo actualiza al terminar cada paso. Si otro documento lo contradice, manda este.
 
-Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCode, sin Docker, API propia). Estado sincronizado hasta F4.1 (F4.1 completado por el usuario; F4.2 pendiente por decision del usuario).
+Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCode, sin Docker, API propia). Cierre de sesion: F3 y F4.1 completos; F4.2 pendiente por decision del usuario.
 
 ## 1\. Entorno (completar en F0)
 
@@ -27,8 +27,9 @@ Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCo
 
 * **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentacion v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001-0005, seed, tests DB, purge) y F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catalogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API).
 * **En curso:** ---
+* **Pendientes:** F4.2-F4.8 (mapa), F5-F15; geocerca provisional de `packages/shared` pendiente de validacion visual en F4.2.
 * **Proximo paso:** F4.2 [AGENTE] (componente `MapView` en MapLibre, validacion visual de la geocerca), previo OK del usuario.
-* **Bloqueos:** ---
+* **Bloqueos:** ninguno
 
 ## 3\. Avance por fase
 
@@ -116,6 +117,16 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas \[AGENTE]/\[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8. Registro de sesiones
+
+### Cierre de sesion 25/12/2026 - OpenCode / Big Pickle
+
+* Pasos hechos: F3.1, F3.2, F3.3, F3.4, F3.5 (F3 completa) y F4.1 (completado por el usuario). Detalle en el registro de sesiones de abajo.
+* Decisiones nuevas: ninguna. Registro operativo bajo D-025 (MapTiler: estilos `dataviz-v4` claro / `dataviz-v4-dark` oscuro; restriccion Allowed HTTP Origins a `localhost` y `127.0.0.1`); geocerca inicial de `packages/shared` marcada como provisional hasta F4.2.
+* Cambios en esquema / variables / endpoints: sin cambios de esquema. Endpoints nuevos `GET /api/settings` y `GET /api/reports`; `VITE_MAPTILER_KEY` configurada en `.env` local (ignorado por Git, nunca compartida).
+* Pendientes: F4.2-F4.8 (mapa), F5 (filtros), F6 (reporte ciudadano), F7 (votos y bajas), F8 (admin), F9-F15; validar geocerca a ojo en F4.2.
+* Bloqueos: ninguno. El usuario pidio no avanzar a F4.2 por ahora.
+* Proximo paso: F4.2 [AGENTE] (componente `MapView` con MapLibre, validacion visual de la geocerca), previo OK del usuario.
+* Verificacion del cierre: `npm run check` verde (lint, typecheck, 6 archivos de test / 24 tests, build); `git status` limpio salvo documentacion de cierre; `.env` ignorado y no rastreado; sin secretos en commits.
 
 ### Sesion 25/12/2026 - OpenCode / Big Pickle / Usuario (F4.1)
 
