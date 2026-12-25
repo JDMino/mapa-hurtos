@@ -2,7 +2,7 @@
 
 > \\\*\\\*Fuente de verdad del progreso.\\\*\\\* El agente lo lee al empezar cada sesi├│n y lo actualiza al terminar cada paso. Si otro documento lo contradice, manda este.
 
-├뿯½ltima actualizaci├│n: 22/12/2026 ┬뿯½ Documentaci├│n v3 (desarrollo local con OpenCode, sin Docker, API propia)
+Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCode, sin Docker, API propia). Estado sincronizado hasta F3.5; F4.1 pendiente (tutorial MapTiler, no iniciado por decision del usuario).
 
 ## 1\. Entorno (completar en F0)
 
@@ -25,7 +25,7 @@
 
 ## 2\. Resumen del estado
 
-* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentaci├│n v3, F0.1 (inspecci├│n del entorno), F0.2 (evaluaci├│n contra m├뿯½nimos), F0.4 (servidor PostgreSQL conectado por el usuario), F0.5 (PostGIS 3.7.0 disponible), F0.8 (cuentas recomendadas confirmadas), F0.9 (extensiones de VS Code verificadas), F0.10 (recomendaciones para PC modesta), F1.1 (repositorio local y primer commit), F1.2 (monorepo npm workspaces: `@mapa/web`, `@mapa/api`, `@mapa/shared`), F1.3 (dependencias y Tailwind v4 configurado), F1.4 (calidad y `npm run check` verde), F1.5 (`.env.example` y `.env` ignorado por Git), F1.6 (comandos `/siguiente`, `/verificar`, `/cerrar`), F1.7 (`GET /api/health`, proxy `/api` y "API OK"), F1.8 (test de humo con Vitest), F1.9 (commit y estado actualizado), F1.10 (repositorio remoto en GitHub creado por el usuario), F2.1 (`db/bootstrap.sql` y `db/README.md`), F2.2 (bootstrap ejecutado y `.env` completado por el usuario, confirmado), F2.3 (runner `scripts/migrate.mjs` + scripts `db:migrate`/`db:reset:test`), F2.4 (migraciones `0001`?`0005` aplicadas en dev y test).
+* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentacion v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001-0005, seed, tests DB, purge) y F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catalogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API).
 * **En curso:** ---
 * **Proximo paso:** F4.1 [TUTORIAL] (MapTiler: clave, dominios, estilos; pegar `VITE_MAPTILER_KEY`), previo OK del usuario.
 * **Bloqueos:** ---
