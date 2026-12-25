@@ -2,7 +2,7 @@
 
 > \\\*\\\*Fuente de verdad del progreso.\\\*\\\* El agente lo lee al empezar cada sesi├│n y lo actualiza al terminar cada paso. Si otro documento lo contradice, manda este.
 
-Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCode, sin Docker, API propia). Cierre de sesion: F3 y F4.1 completos; F4.2 pendiente por decision del usuario.
+Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCode, sin Docker, API propia). Cierre de sesion: F3, F4.1 y F4.2 completos.
 
 ## 1\. Entorno (completar en F0)
 
@@ -17,7 +17,7 @@ Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCo
 |OpenCode y modelo en uso|OpenCode ┬뿯½ modelo `opencode/big-pickle` (Big Pickle)|
 |Docker|**No se usa** (PC de baja potencia)|
 |Repositorio remoto|GitHub: `https://github.com/JDMino/mapa-hurtos.git` (p├║blico, rama `main`, F1.10)|
-|Geocerca final validada|*(F4.2)*|
+|Geocerca final validada|bbox `minLng -59.12, maxLng -58.85, minLat -27.56, maxLat -27.36`; centro `-58.9839, -27.4606`; zoom 12; `maxBounds` = bbox + 0,02° (F4.2, validada contra bboxes de MapTiler de las 4 localidades; sin cambios respecto de `packages/shared`)|
 |Hosting elegido|*(F12.2)*|
 |Email de contacto del proyecto|*(F9.3)*|
 
@@ -25,10 +25,10 @@ Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCo
 
 ## 2\. Resumen del estado
 
-* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentacion v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001-0005, seed, tests DB, purge) y F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catalogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API).
+* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentacion v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001-0005, seed, tests DB, purge), F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catalogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API) y F4.1/F4.2 (`MapView` en MapLibre con centro, zoom, `maxBounds`, controles, atribucion visible, contorno de geocerca y validacion de la geocerca).
 * **En curso:** ---
-* **Pendientes:** F4.2-F4.8 (mapa), F5-F15; geocerca provisional de `packages/shared` pendiente de validacion visual en F4.2.
-* **Proximo paso:** F4.2 [AGENTE] (componente `MapView` en MapLibre, validacion visual de la geocerca), previo OK del usuario.
+* **Pendientes:** F4.3-F4.8 (mapa), F5-F15; confirmacion visual del contorno de geocerca por el usuario antes de F4.3.
+* **Proximo paso:** F4.3 [AGENTE] (hook `useReports(filters)` con TanStack Query contra `/api/reports`), previo OK del usuario.
 * **Bloqueos:** ninguno
 
 ## 3\. Avance por fase
@@ -37,7 +37,7 @@ Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCo
 * \[x] **F1** Repositorio y esqueleto (F1.1뿯½뿯½뿯½F1.10)
 * [x] **F2** Base de datos local (F2.1?F2.7) ? completa
 * [x] **F3** API base (F3.1-F3.5) — completa
-* \[ ] **F4** Mapa (F4.1-F4.8) — en curso (F4.1 hecho)
+* \[ ] **F4** Mapa (F4.1-F4.8) — en curso (F4.1 y F4.2 hechos)
 * \[ ] **F5** Filtros (F5.1뿯½뿯½뿯½F5.4)
 * \[ ] **F6** Reporte ciudadano (F6.1뿯½뿯½뿯½F6.6)
 * \[ ] **F7** Votos y bajas (F7.1뿯½뿯½뿯½F7.4)
@@ -50,7 +50,7 @@ Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCo
 * \[ ] **F14** Siembra y lanzamiento (F14.1뿯½뿯½뿯½F14.6)
 * \[ ] **F15** Portfolio (F15.1뿯½뿯½뿯½F15.4)
 
-Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.7, F1.8, F1.9, F1.10, F2.1, F2.2, F2.3, F2.4, F2.5, F2.6, F2.7, F3.1, F3.2, F3.3, F3.4, F3.5, F4.1
+Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.7, F1.8, F1.9, F1.10, F2.1, F2.2, F2.3, F2.4, F2.5, F2.6, F2.7, F3.1, F3.2, F3.3, F3.4, F3.5, F4.1, F4.2
 
 ## 4\. Registro de decisiones
 
@@ -117,6 +117,16 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas \[AGENTE]/\[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8. Registro de sesiones
+
+### Sesion 25/12/2026 - OpenCode / Big Pickle (F4.2)
+
+* Completado: F4.2 [AGENTE]: `apps/web/src/features/map/MapView.tsx` (MapLibre GL v6: centro `-58.9839, -27.4606`, zoom 12, `minZoom` 10, `maxBounds` = geocerca + 0,02°, controles de zoom y escala, atribucion MapTiler/OSM siempre visible, estilos `dataviz-v4`/`dataviz-v4-dark` segun `prefers-color-scheme`, `fadeDuration: 0` con `prefers-reduced-motion`, contorno punteado de la geocerca para validacion visual, mensaje accesible si falta `VITE_MAPTILER_KEY`), `apps/web/src/vite-env.d.ts` y `apps/web/src/App.tsx` (reemplaza el placeholder "API OK" por el mapa).
+* Validacion de la geocerca: se comparo `GRAN_RESISTENCIA_BBOX` con los bboxes devueltos por MapTiler Geocoding para Resistencia `[-59.0743, -27.5137, -58.8990, -27.3801]`, Barranqueras `[-58.9721, -27.5331, -58.8807, -27.4533]`, Fontana `[-59.0664, -27.4375, -59.0099, -27.3976]` y Puerto Vilelas `[-58.9576, -27.5397, -58.8888, -27.5020]`. La bbox actual de `packages/shared` contiene las 4 con margen de ~2-5 km y su centro coincide con el de la union; **no hizo falta ajustarla**. Queda pendiente la confirmacion "a ojo" del usuario sobre el mapa en `http://localhost:5173/`.
+* Decisiones nuevas: ninguna. Valores finales registrados en §1 y arriba; se usa `Map` como import nombrado porque maplibre-gl 6.23.1 no tiene export default.
+* Cambios en esquema / variables / endpoints: sin cambios de esquema ni endpoints; se consume `VITE_MAPTILER_KEY` (F4.1) desde el frontend.
+* Verificacion real: `npm run check` verde (lint, typecheck, 6 archivos de test / 23 tests, build); estilos `dataviz-v4` y `dataviz-v4-dark` respondieron 200 con la clave local; tiles raster z11 descargadas correctamente; `npm run dev -w @mapa/web` sirvio `/` y `/src/features/map/MapView.tsx` con 200.
+* Pendientes o bloqueos: sin bloqueos. El modelo no puede ver imagenes, por eso la validacion cuantitativa se hizo con geocodificacion y la confirmacion visual se delega al usuario (tutorial en el chat).
+* Proximo paso: F4.3 [AGENTE] (hook `useReports`), previo OK del usuario tras confirmar el contorno de la geocerca.
 
 ### Cierre de sesion 25/12/2026 - OpenCode / Big Pickle
 
