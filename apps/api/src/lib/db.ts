@@ -1,9 +1,11 @@
 ﻿import postgres from 'postgres'
 import { getEnv } from './env.ts'
 
-let sqlClient: postgres.Sql | undefined
+export type SqlClient = postgres.Sql
 
-export function getDb(): postgres.Sql {
+let sqlClient: SqlClient | undefined
+
+export function getDb(): SqlClient {
   if (sqlClient) return sqlClient
   const env = getEnv()
   sqlClient = postgres(env.DATABASE_URL, {
