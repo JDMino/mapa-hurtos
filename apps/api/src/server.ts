@@ -1,8 +1,12 @@
-﻿import "dotenv/config";
+﻿import { fileURLToPath } from "node:url";
+import { config as loadDotenv } from "dotenv";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.ts";
 import { closeDb } from "./lib/db.ts";
 import { loadEnv } from "./lib/env.ts";
+
+// .env vive en la raíz del monorepo; npm workspaces ejecuta el script desde apps/api.
+loadDotenv({ path: fileURLToPath(new URL("../../../.env", import.meta.url)) });
 
 const env = loadEnv();
 

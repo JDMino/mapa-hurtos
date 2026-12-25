@@ -5,6 +5,8 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // .env vive en la raíz del monorepo; npm workspaces ejecuta Vite desde apps/web.
+  envDir: '../..',
   server: {
     proxy: {
       '/api': 'http://localhost:8787',
