@@ -2,7 +2,7 @@
 
 > \\\*\\\*Fuente de verdad del progreso.\\\*\\\* El agente lo lee al empezar cada sesi├│n y lo actualiza al terminar cada paso. Si otro documento lo contradice, manda este.
 
-Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCode, sin Docker, API propia). Estado sincronizado hasta F3.5; F4.1 pendiente (tutorial MapTiler, no iniciado por decision del usuario).
+Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCode, sin Docker, API propia). Estado sincronizado hasta F4.1 (F4.1 completado por el usuario; F4.2 pendiente por decision del usuario).
 
 ## 1\. Entorno (completar en F0)
 
@@ -27,7 +27,7 @@ Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCo
 
 * **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentacion v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001-0005, seed, tests DB, purge) y F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catalogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API).
 * **En curso:** ---
-* **Proximo paso:** F4.1 [TUTORIAL] (MapTiler: clave, dominios, estilos; pegar `VITE_MAPTILER_KEY`), previo OK del usuario.
+* **Proximo paso:** F4.2 [AGENTE] (componente `MapView` en MapLibre, validacion visual de la geocerca), previo OK del usuario.
 * **Bloqueos:** ---
 
 ## 3\. Avance por fase
@@ -36,7 +36,7 @@ Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCo
 * \[x] **F1** Repositorio y esqueleto (F1.1뿯½뿯½뿯½F1.10)
 * [x] **F2** Base de datos local (F2.1?F2.7) ? completa
 * [x] **F3** API base (F3.1-F3.5) — completa
-* \[ ] **F4** Mapa (F4.1뿯½뿯½뿯½F4.8)
+* \[ ] **F4** Mapa (F4.1-F4.8) — en curso (F4.1 hecho)
 * \[ ] **F5** Filtros (F5.1뿯½뿯½뿯½F5.4)
 * \[ ] **F6** Reporte ciudadano (F6.1뿯½뿯½뿯½F6.6)
 * \[ ] **F7** Votos y bajas (F7.1뿯½뿯½뿯½F7.4)
@@ -49,7 +49,7 @@ Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCo
 * \[ ] **F14** Siembra y lanzamiento (F14.1뿯½뿯½뿯½F14.6)
 * \[ ] **F15** Portfolio (F15.1뿯½뿯½뿯½F15.4)
 
-Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.7, F1.8, F1.9, F1.10, F2.1, F2.2, F2.3, F2.4, F2.5, F2.6, F2.7, F3.1, F3.2, F3.3, F3.4, F3.5
+Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.7, F1.8, F1.9, F1.10, F2.1, F2.2, F2.3, F2.4, F2.5, F2.6, F2.7, F3.1, F3.2, F3.3, F3.4, F3.5, F4.1
 
 ## 4\. Registro de decisiones
 
@@ -79,7 +79,7 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |D-022|Reportes de prensa cargados solo por el admin, con URL de fuente, sin copiar texto ni nombres|Sembrar sin riesgo de derechos de autor ni datos personales|Tomada|
 |D-023|Filtros de tiempo por fecha ("24 h" = hoy y ayer)|Guardamos fecha y franja|Tomada|
 |D-024|Estado de filtros en la URL|Compartir vistas|Tomada|
-|D-025|Tiles: MapTiler (capa gratuita); alternativa Protomaps|No usar tiles p├║blicos de OSM|Tomada (verificar l├뿯½mites)|
+|D-025|Tiles: MapTiler (capa gratuita); alternativa Protomaps|No usar tiles p├║blicos de OSM|Tomada (clave local F4.1: estilos `dataviz-v4` claro / `dataviz-v4-dark` oscuro; restriccion por dominio `localhost` y `127.0.0.1`)|
 |D-026|Turnstile con claves de prueba en local; reales en despliegue|Probar sin cuenta de producci├│n|Tomada|
 |D-027|Migraciones SQL con runner propio (`scripts/migrate.mjs`)|Pocas dependencias, f├뿯½cil de auditar|Tomada|
 |D-028|Pruebas con Vitest; Playwright opcional y al final|PC de baja potencia|Tomada|
@@ -116,6 +116,14 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas \[AGENTE]/\[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8. Registro de sesiones
+
+### Sesion 25/12/2026 - OpenCode / Big Pickle / Usuario (F4.1)
+
+- Completado: F4.1 [TUTORIAL] por el usuario: API key de MapTiler creada y restringida en Allowed HTTP Origins a `localhost` y `127.0.0.1` (el panel no acepta `http://` ni `:5173`), estilos base `dataviz-v4` (claro) y `dataviz-v4-dark` (oscuro), clave guardada en `.env` como `VITE_MAPTILER_KEY` y verificada en PowerShell (`VITE_MAPTILER_KEY: configurada`, sin exponer el valor).
+- Decisiones nuevas: ninguna (se registra la restriccion de dominios y estilos elegidos bajo D-025).
+- Cambios en esquema / variables / endpoints: sin cambios de esquema ni endpoints; `VITE_MAPTILER_KEY` configurada en `.env` local (ignorado por Git, clave nunca compartida).
+- Pendientes o bloqueos: sin bloqueos. El usuario pidió **no avanzar a F4.2** por ahora.
+- Proximo paso: F4.2 (componente `MapView`, validacion visual de la geocerca), previo OK del usuario.
 
 ### Sesion 25/12/2026 - OpenCode / Big Pickle (F3.5)
 

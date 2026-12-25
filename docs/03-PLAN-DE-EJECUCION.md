@@ -119,7 +119,7 @@
 
 ## F4 · Mapa
 
-* \[ ] **F4.1 \[TUTORIAL] MapTiler:** crear la clave, **restringirla por dominio** (`localhost` por ahora), elegir un estilo base claro y uno oscuro, y pegarla en `.env` como `VITE\\\_MAPTILER\\\_KEY`.
+* [x] **F4.1 [TUTORIAL] MapTiler:** clave restringida por dominio (`localhost` y `127.0.0.1`), estilos `dataviz-v4` (claro) y `dataviz-v4-dark` (oscuro), guardada en `.env` como `VITE_MAPTILER_KEY`.
 * \[ ] **F4.2 \[AGENTE] Componente `MapView`** (MapLibre): centro, zoom, `maxBounds`, controles, atribución visible. **Validar la geocerca** a ojo sobre el mapa (Resistencia, Barranqueras, Fontana, Vilelas) y ajustar `packages/shared` si hace falta; registrar valores finales en `docs/04`.
 * \[ ] **F4.3 \[AGENTE] Hook `useReports(filters)`** con TanStack Query contra `/api/reports`.
 * \[ ] **F4.4 \[AGENTE] Capa de calor** con `weight`, intensidad y radio por zoom, rampa de color accesible (no solo rojo).
