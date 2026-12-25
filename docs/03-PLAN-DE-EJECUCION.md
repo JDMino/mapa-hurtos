@@ -109,7 +109,7 @@
 
 * [x] **F3.1 [AGENTE] `lib/env.ts`** (validación con zod, error claro si falta algo) y `lib/db.ts` (conexión con `DATABASE_URL`).
 * [x] **F3.2 [AGENTE] Middlewares:** cabeceras de seguridad, límite de tamaño de cuerpo, manejo de errores genérico, verificación de `Origin` en métodos que modifican, sin logs de IP/cuerpos.
-* \[ ] **F3.3 \[AGENTE] `packages/shared`:** catálogos (doc 01 §6), tipos, esquemas zod, geocerca y función `snap`.
+* [x] **F3.3 [AGENTE] `packages/shared`:** catálogos (doc 01 §6), tipos, esquemas zod, geocerca y función `snap`.
 * \[ ] **F3.4 \[AGENTE] `GET /api/settings` y `GET /api/reports`** con validación de filtros y respuesta con lista blanca de campos.
 * \[ ] **F3.5 \[AGENTE] Tests de API:** filtros, límites, y que el JSON público **no** incluya `reporter\\\_hash`, `admin\\\_note` ni emails.
 
