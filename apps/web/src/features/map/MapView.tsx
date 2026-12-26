@@ -1,5 +1,11 @@
-import { useEffect, useRef } from 'react'
-import { Map as MapLibreMap, NavigationControl, Popup, ScaleControl, setWorkerUrl } from 'maplibre-gl'
+﻿import { useEffect, useRef, useState } from 'react'
+import {
+  Map as MapLibreMap,
+  NavigationControl,
+  Popup,
+  ScaleControl,
+  setWorkerUrl,
+} from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import type { FeatureCollection, Polygon } from 'geojson'
 import { GRAN_RESISTENCIA_BBOX, GRAN_RESISTENCIA_CENTER } from '@mapa/shared'
@@ -59,6 +65,8 @@ export default function MapView({
   const onLoadRef = useRef(onLoad)
   const reportsRef = useRef(reports)
   const modeRef = useRef(mode)
+  const [locateError, setLocateError] = useState<string | null>(null)
+  const [isLocating, setIsLocating] = useState(false)
 
   useEffect(() => {
     onLoadRef.current = onLoad
@@ -156,6 +164,34 @@ export default function MapView({
     }
   }, [])
 
+  const handleLocate = () => {
+    setLocateError(null)
+    const map = mapRef.current
+    if (!map) return
+
+    if (!('geolocation' in navigator)) {
+      setLocateError('Tu navegador no permite usar la ubicación.')
+      return
+    }
+
+    setIsLocating(true)
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setIsLocating(false)
+        map.easeTo({
+          center: [position.coords.longitude, position.coords.latitude],
+          zoom: Math.max(map.getZoom(), 15),
+          duration: 700,
+        })
+      },
+      () => {
+        setIsLocating(false)
+        setLocateError('No se pudo obtener tu ubicación.')
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    )
+  }
+
   if (!import.meta.env.VITE_MAPTILER_KEY) {
     return (
       <div className={`grid place-items-center p-6 ${className ?? ''}`} role="alert">
@@ -167,11 +203,44 @@ export default function MapView({
   }
 
   return (
-    <div
-      ref={containerRef}
-      className={className ?? 'h-full w-full'}
-      role="region"
-      aria-label="Mapa de reportes de Gran Resistencia"
-    />
+    <div className={`relative ${className ?? 'h-full w-full'}`}>
+      <div
+        ref={containerRef}
+        className="h-full w-full"
+        role="region"
+        aria-label="Mapa de reportes de Gran Resistencia"
+      />
+      <div className="pointer-events-none absolute right-3 top-24 z-10 flex flex-col items-end gap-2">
+        <button
+          type="button"
+          onClick={handleLocate}
+          disabled={isLocating}
+          aria-label="Ir a mi ubicación"
+          title="Mi ubicación"
+          className="pointer-events-auto grid h-[29px] w-[29px] place-items-center rounded bg-white text-slate-800 shadow ring-1 ring-black/10 transition-colors hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-wait disabled:opacity-70 dark:bg-slate-900 dark:text-slate-100 dark:ring-white/20 dark:hover:bg-slate-800"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-4 w-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <circle cx="12" cy="12" r="7" />
+            <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+          </svg>
+        </button>
+        {locateError ? (
+          <p
+            role="status"
+            className="pointer-events-auto max-w-48 rounded bg-white/95 px-2 py-1 text-[11px] text-red-700 shadow ring-1 ring-black/10 dark:bg-slate-900/95 dark:text-red-300 dark:ring-white/10"
+          >
+            {locateError}
+          </p>
+        ) : null}
+      </div>
+    </div>
   )
 }

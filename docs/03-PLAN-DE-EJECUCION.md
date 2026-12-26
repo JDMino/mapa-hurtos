@@ -126,7 +126,7 @@
 * [x] **F4.5 [AGENTE] Capa de puntos** a zoom alto (color + forma por tipo) y popup con detalle y enlace de fuente si es de prensa.
 * [x] **F4.6 [AGENTE] Selector calor/puntos, leyenda y aviso** "reportes ciudadanos no verificados".
 * [x] **F4.7 [AGENTE] Estados:** cargando, vacio, error, contador de resultados; banner desde `/api/settings`.
-* \[ ] **F4.8 \[AGENTE] BotÃ³n "mi ubicaciÃ³n"** (permiso opcional del navegador).
+* [x] **F4.8 [AGENTE] Boton "mi ubicacion"** (permiso opcional del navegador).
 
 **Hecho cuando:** el mapa muestra calor y puntos con la semilla, de forma fluida.
 
