@@ -19,6 +19,20 @@ describe('shared geo', () => {
     expect(isWithinGeofence({ lat: -27.4606, lng: -58.9839 })).toBe(true)
     expect(isWithinGeofence({ lat: -34.6037, lng: -58.3816 })).toBe(false)
   })
+
+  it('isWithinGeofence cubre las 4 localidades y excluye Puerto Tirol y Corrientes Capital', () => {
+    const inside = [
+      { lat: -27.4511, lng: -58.9865 }, // Resistencia
+      { lat: -27.4851, lng: -58.9309 }, // Barranqueras
+      { lat: -27.4172, lng: -59.0342 }, // Fontana
+      { lat: -27.5171, lng: -58.9405 }, // Puerto Vilelas
+    ]
+    for (const point of inside) {
+      expect(isWithinGeofence(point)).toBe(true)
+    }
+    expect(isWithinGeofence({ lat: -27.3751, lng: -59.0875 })).toBe(false) // Puerto Tirol
+    expect(isWithinGeofence({ lat: -27.4687, lng: -58.8312 })).toBe(false) // Corrientes Capital
+  })
 })
 
 describe('shared schemas', () => {

@@ -2,7 +2,7 @@
 
 > \\\*\\\*Fuente de verdad del progreso.\\\*\\\* El agente lo lee al empezar cada sesi├│n y lo actualiza al terminar cada paso. Si otro documento lo contradice, manda este.
 
-Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCode, sin Docker, API propia). Cierre de sesion: F3, F4.1 y F4.2 completos.
+Ultima actualizacion: 26/12/2026 - Documentacion v3 (desarrollo local con OpenCode, sin Docker, API propia). Cierre de sesion: F3, F4.1 y F4.2 completos.
 
 ## 1\. Entorno (completar en F0)
 
@@ -17,7 +17,7 @@ Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCo
 |OpenCode y modelo en uso|OpenCode ┬뿯½ modelo `opencode/big-pickle` (Big Pickle)|
 |Docker|**No se usa** (PC de baja potencia)|
 |Repositorio remoto|GitHub: `https://github.com/JDMino/mapa-hurtos.git` (p├║blico, rama `main`, F1.10)|
-|Geocerca final validada|bbox `minLng -59.12, maxLng -58.85, minLat -27.56, maxLat -27.36`; centro `-58.9839, -27.4606`; zoom 12; `maxBounds` = bbox + 0,02° (F4.2, validada contra bboxes de MapTiler de las 4 localidades; sin cambios respecto de `packages/shared`)|
+|Geocerca final validada|bbox `minLng -59.08, maxLng -58.875, minLat -27.545, maxLat -27.378`; centro `-58.9775, -27.4615`; zoom 12; `maxBounds` = bbox + 0,01° (F4.2, ajustada tras validacion visual del usuario: cubre Resistencia, Barranqueras, Fontana y Puerto Vilelas con ~0,6 km de margen y excluye Puerto Tirol y Corrientes Capital)|
 |Hosting elegido|*(F12.2)*|
 |Email de contacto del proyecto|*(F9.3)*|
 
@@ -27,7 +27,7 @@ Ultima actualizacion: 25/12/2026 - Documentacion v3 (desarrollo local con OpenCo
 
 * **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentacion v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001-0005, seed, tests DB, purge), F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catalogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API) y F4.1/F4.2 (`MapView` en MapLibre con centro, zoom, `maxBounds`, controles, atribucion visible, contorno de geocerca y validacion de la geocerca).
 * **En curso:** ---
-* **Pendientes:** F4.3-F4.8 (mapa), F5-F15; confirmacion visual del contorno de geocerca por el usuario antes de F4.3.
+* **Pendientes:** F4.3-F4.8 (mapa), F5-F15; confirmacion visual del contorno de geocerca ajustado por el usuario antes de F4.3.
 * **Proximo paso:** F4.3 [AGENTE] (hook `useReports(filters)` con TanStack Query contra `/api/reports`), previo OK del usuario.
 * **Bloqueos:** ninguno
 
@@ -120,8 +120,8 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 
 ### Sesion 25/12/2026 - OpenCode / Big Pickle (F4.2)
 
-* Completado: F4.2 [AGENTE]: `apps/web/src/features/map/MapView.tsx` (MapLibre GL v6: centro `-58.9839, -27.4606`, zoom 12, `minZoom` 10, `maxBounds` = geocerca + 0,02°, controles de zoom y escala, atribucion MapTiler/OSM siempre visible, estilos `dataviz-v4`/`dataviz-v4-dark` segun `prefers-color-scheme`, `fadeDuration: 0` con `prefers-reduced-motion`, contorno punteado de la geocerca para validacion visual, mensaje accesible si falta `VITE_MAPTILER_KEY`), `apps/web/src/vite-env.d.ts` y `apps/web/src/App.tsx` (reemplaza el placeholder "API OK" por el mapa).
-* Validacion de la geocerca: se comparo `GRAN_RESISTENCIA_BBOX` con los bboxes devueltos por MapTiler Geocoding para Resistencia `[-59.0743, -27.5137, -58.8990, -27.3801]`, Barranqueras `[-58.9721, -27.5331, -58.8807, -27.4533]`, Fontana `[-59.0664, -27.4375, -59.0099, -27.3976]` y Puerto Vilelas `[-58.9576, -27.5397, -58.8888, -27.5020]`. La bbox actual de `packages/shared` contiene las 4 con margen de ~2-5 km y su centro coincide con el de la union; **no hizo falta ajustarla**. Queda pendiente la confirmacion "a ojo" del usuario sobre el mapa en `http://localhost:5173/`.
+* Completado: F4.2 [AGENTE]: `apps/web/src/features/map/MapView.tsx` (MapLibre GL v6: centro `-58.9775, -27.4615`, zoom 12, `minZoom` 10, `maxBounds` = geocerca + 0,01°, controles de zoom y escala, atribucion MapTiler/OSM siempre visible, estilos `dataviz-v4`/`dataviz-v4-dark` segun `prefers-color-scheme`, `fadeDuration: 0` con `prefers-reduced-motion`, contorno punteado de la geocerca para validacion visual, mensaje accesible si falta `VITE_MAPTILER_KEY`), `apps/web/src/vite-env.d.ts` y `apps/web/src/App.tsx` (reemplaza el placeholder "API OK" por el mapa).
+* Validacion de la geocerca: se comparo `GRAN_RESISTENCIA_BBOX` con los bboxes devueltos por MapTiler Geocoding para Resistencia `[-59.0743, -27.5137, -58.8990, -27.3801]`, Barranqueras `[-58.9721, -27.5331, -58.8807, -27.4533]`, Fontana `[-59.0664, -27.4375, -59.0099, -27.3976]` y Puerto Vilelas `[-58.9576, -27.5397, -58.8888, -27.5020]`; la primera bbox (`-59.12..-58.85`, `-27.56..-27.36`) los contenía, pero la validacion visual del usuario mostró que incluía Puerto Tirol y parte de Corrientes Capital, así que se ajustó a `-59.08..-58.875`, `-27.545..-27.378` (ver sesión 26/12 abajo).
 * Correccion de carga de `.env` (reportada por el usuario al probar F4.2): `.env` esta en la raiz del monorepo, pero Vite lo buscaba en `apps/web` y `dotenv/config` en `apps/api` (cwd del workspace), por eso el frontend no veia `VITE_MAPTILER_KEY` y la API fallaba con variables `undefined`. Se agrego `envDir: '../..'` en `apps/web/vite.config.ts` y carga explicita de `../../../.env` desde `apps/api/src/server.ts` (sin exponer secretos: Vite solo inyecta variables `VITE_`). Verificado en `npm run dev`: `[api] injected env (13) from ..\..\.env`, `/api/health` 200, `/api/reports?dias=30` 200 (`count=8`) y `VITE_MAPTILER_KEY` inyectado en el modulo transformado de `MapView` (20 caracteres, valor nunca impreso).
 * Correccion del worker de MapLibre (reportada por el usuario: mapa gris y `Error: Worker failed to load`): Vite preempaqueta `maplibre-gl` en dev y la URL relativa que calcula la libreria (`./maplibre-gl-worker.mjs`) deja de existir. Se agrego `setWorkerUrl(maplibreWorkerUrl)` en `MapView.tsx` usando `import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'` (soportado por Vite 8 en dev y build). Verificado: build emite `dist/assets/maplibre-gl-worker-*.js` (506 kB) y en dev la URL del worker responde 200 `text/javascript`.
 * Decisiones nuevas: ninguna. Valores finales registrados en §1 y arriba; se usa `Map` como import nombrado porque maplibre-gl 6.23.1 no tiene export default.
@@ -129,6 +129,15 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 * Verificacion real: `npm run check` verde (lint, typecheck, 6 archivos de test / 23 tests, build); estilos `dataviz-v4` y `dataviz-v4-dark` respondieron 200 con la clave local; tiles raster z11 descargadas correctamente. Tras los fixes de `.env` y worker, el bundle de `web` paso de 329 kB a 1.326 kB (antes MapLibre se eliminaba por dead-code al ser la clave `undefined`), se emite el worker aparte (506 kB) y `npm run dev` respondio 200 en `/`, `/src/features/map/MapView.tsx`, la URL del worker, `/api/health` y `/api/reports?dias=30`.
 * Pendientes o bloqueos: sin bloqueos. El modelo no puede ver imagenes, por eso la validacion cuantitativa se hizo con geocodificacion y la confirmacion visual se delega al usuario (tutorial en el chat).
 * Proximo paso: F4.3 [AGENTE] (hook `useReports`), previo OK del usuario tras confirmar el contorno de la geocerca.
+
+### Sesion 26/12/2026 - OpenCode / Big Pickle (F4.2 ajuste de geocerca)
+
+* Completado: ajuste de la geocerca tras la validacion visual del usuario (el mapa ya cargaba bien, pero el rectangulo abarcaba Puerto Tirol arriba a la izquierda y parte de Corrientes Capital a la derecha).
+* Cambios: `packages/shared/src/geo.ts` → `GRAN_RESISTENCIA_BBOX = { minLng: -59.08, minLat: -27.545, maxLng: -58.875, maxLat: -27.378 }` y `GRAN_RESISTENCIA_CENTER = { lng: -58.9775, lat: -27.4615 }`. La nueva bbox cubre los distritos municipales de las 4 localidades (segun MapTiler Geocoding) con ~0,6 km de margen y deja fuera los centros de Puerto Tirol (`-27.3751, -59.0875`) y Corrientes Capital (`-27.4687, -58.8312`). Se agrego un test de regresion en `packages/shared/src/shared.test.ts` (4 localidades dentro, Puerto Tirol y Corrientes fuera), se bajo `BOUNDS_MARGIN` a 0,01 en `MapView.tsx` y se alineo el `BBOX` de `scripts/seed.mjs` con la geocerca nueva.
+* Decisiones nuevas: ninguna; quedan registrados los valores finales de la geocerca en §1.
+* Verificacion real: `npm run check` verde (lint, typecheck, 6 archivos de test / 24 tests, build).
+* Pendientes o bloqueos: sin bloqueos. Falta que el usuario confirme visualmente que el rectangulo ajustado ya no incluye Puerto Tirol ni Corrientes.
+* Proximo paso: F4.3 [AGENTE] (hook `useReports`), previo OK del usuario.
 
 ### Cierre de sesion 25/12/2026 - OpenCode / Big Pickle
 

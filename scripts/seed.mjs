@@ -1,7 +1,7 @@
 ﻿import "dotenv/config";
 import postgres from "postgres";
 
-const BBOX = { latMin: -27.56, latMax: -27.38, lngMin: -59.08, lngMax: -58.88 };
+const BBOX = { latMin: -27.545, latMax: -27.378, lngMin: -59.08, lngMax: -58.875 };
 const SNAP_DEG = 0.0005;
 
 const CRIME_TYPES = [

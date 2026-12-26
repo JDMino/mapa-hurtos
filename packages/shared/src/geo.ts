@@ -10,17 +10,19 @@ export type BBox = {
   maxLat: number
 }
 
-// Centro aproximado de Gran Resistencia y geocerca inicial (docs/02 §8, F4.2 la valida).
+// Centro de Gran Resistencia y geocerca final (docs/02 §8, validada en F4.2).
+// Cubre los distritos municipales de Resistencia, Barranqueras, Fontana y Puerto Vilelas
+// con ~0,6 km de margen, sin incluir Puerto Tirol ni Corrientes Capital.
 export const GRAN_RESISTENCIA_CENTER: LngLat = {
-  lng: -58.9839,
-  lat: -27.4606,
+  lng: -58.9775,
+  lat: -27.4615,
 }
 
 export const GRAN_RESISTENCIA_BBOX: BBox = {
-  minLng: -59.12,
-  minLat: -27.56,
-  maxLng: -58.85,
-  maxLat: -27.36,
+  minLng: -59.08,
+  minLat: -27.545,
+  maxLng: -58.875,
+  maxLat: -27.378,
 }
 
 export const SNAP_GRID_DEGREES = 0.0005

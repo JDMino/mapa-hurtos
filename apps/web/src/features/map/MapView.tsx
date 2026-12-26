@@ -13,8 +13,8 @@ type MapViewProps = {
 // Vite preempaqueta maplibre-gl en dev y la URL relativa del worker deja de existir.
 setWorkerUrl(maplibreWorkerUrl)
 
-// Margen adicional sobre la geocerca para permitir pan sin salir del área de cobertura.
-const BOUNDS_MARGIN = 0.02
+// Margen adicional sobre la geocerca para permitir pan sin salir del área de cobertura (~1 km).
+const BOUNDS_MARGIN = 0.01
 
 const { minLng, minLat, maxLng, maxLat } = GRAN_RESISTENCIA_BBOX
 
