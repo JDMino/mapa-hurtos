@@ -3,17 +3,20 @@ import { Map as MapLibreMap, NavigationControl, ScaleControl, setWorkerUrl } fro
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import type { FeatureCollection, Polygon } from 'geojson'
 import { GRAN_RESISTENCIA_BBOX, GRAN_RESISTENCIA_CENTER } from '@mapa/shared'
+import type { PublicReport } from '../reports/reportsApi.ts'
+import { ensureReportsHeatLayer } from './reportsHeatLayer.ts'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 type MapViewProps = {
   className?: string
+  reports?: PublicReport[]
   onLoad?: (map: MapLibreMap) => void
 }
 
 // Vite preempaqueta maplibre-gl en dev y la URL relativa del worker deja de existir.
 setWorkerUrl(maplibreWorkerUrl)
 
-// Margen adicional sobre la geocerca para permitir pan sin salir del área de cobertura (~1 km).
+// Margen adicional sobre la geocerca para permitir pan sin salir del ǭrea de cobertura (~1 km).
 const BOUNDS_MARGIN = 0.01
 
 const { minLng, minLat, maxLng, maxLat } = GRAN_RESISTENCIA_BBOX
@@ -40,13 +43,22 @@ const geofenceData: FeatureCollection<Polygon> = {
   ],
 }
 
-export default function MapView({ className, onLoad }: MapViewProps) {
+export default function MapView({ className, reports = [], onLoad }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const mapRef = useRef<MapLibreMap | null>(null)
   const onLoadRef = useRef(onLoad)
+  const reportsRef = useRef(reports)
 
   useEffect(() => {
     onLoadRef.current = onLoad
   }, [onLoad])
+
+  useEffect(() => {
+    reportsRef.current = reports
+    const map = mapRef.current
+    if (!map || !map.isStyleLoaded()) return
+    ensureReportsHeatLayer(map, reports)
+  }, [reports])
 
   useEffect(() => {
     const container = containerRef.current
@@ -77,6 +89,7 @@ export default function MapView({ className, onLoad }: MapViewProps) {
     map.addControl(new ScaleControl({ unit: 'metric' }), 'bottom-left')
 
     map.on('load', () => {
+      mapRef.current = map
       map.addSource('geofence', { type: 'geojson', data: geofenceData })
       map.addLayer({
         id: 'geofence-outline',
@@ -88,10 +101,12 @@ export default function MapView({ className, onLoad }: MapViewProps) {
           'line-dasharray': [3, 2],
         },
       })
+      ensureReportsHeatLayer(map, reportsRef.current)
       onLoadRef.current?.(map)
     })
 
     return () => {
+      mapRef.current = null
       map.remove()
     }
   }, [])
@@ -100,7 +115,7 @@ export default function MapView({ className, onLoad }: MapViewProps) {
     return (
       <div className={`grid place-items-center p-6 ${className ?? ''}`} role="alert">
         <p className="text-center text-sm">
-          El mapa no está disponible: falta configurar la clave de MapTiler.
+          El mapa no estǭ disponible: falta configurar la clave de MapTiler.
         </p>
       </div>
     )
