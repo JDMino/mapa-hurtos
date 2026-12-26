@@ -123,8 +123,8 @@
 * \[x] **F4.2 \[AGENTE] Componente `MapView`** (MapLibre): centro, zoom, `maxBounds`, controles, atribuciÃ³n visible. **Validar la geocerca** a ojo sobre el mapa (Resistencia, Barranqueras, Fontana, Vilelas) y ajustar `packages/shared` si hace falta; registrar valores finales en `docs/04`.
 * [x] **F4.3 [AGENTE] Hook `useReports(filters)`** con TanStack Query contra `/api/reports`.
 * [x] **F4.4 [AGENTE] Capa de calor** con `weight`, intensidad y radio por zoom, rampa de color accesible (no solo rojo).
-* \[ ] **F4.5 \[AGENTE] Capa de puntos** a zoom alto (color + forma por tipo) y popup con detalle y enlace de fuente si es de prensa.
-* \[ ] **F4.6 \[AGENTE] Selector calor/puntos, leyenda y aviso** "reportes ciudadanos no verificados".
+* [x] **F4.5 [AGENTE] Capa de puntos** a zoom alto (color + forma por tipo) y popup con detalle y enlace de fuente si es de prensa.
+* [x] **F4.6 [AGENTE] Selector calor/puntos, leyenda y aviso** "reportes ciudadanos no verificados".
 * \[ ] **F4.7 \[AGENTE] Estados:** cargando, vacÃ­o, error, contador de resultados; banner desde `/api/settings`.
 * \[ ] **F4.8 \[AGENTE] BotÃ³n "mi ubicaciÃ³n"** (permiso opcional del navegador).
 
@@ -266,6 +266,8 @@
 * \[ ] **F15.2 \[AGENTE] ADRs** en `docs/adr/`: stack, campos cerrados, snapping, antiabuso, modelo de admin, hosting elegido, siembra de datos.
 * \[ ] **F15.3 \[AGENTE] `SECURITY.md`**, licencia y orden del repositorio (issues de roadmap, historial limpio).
 * \[ ] **F15.4 \[TUTORIAL] Caso de estudio y video corto** (60â€“90 s); revisar que las capturas no muestren emails de admin ni claves.
+
+
 
 
 
