@@ -25,7 +25,7 @@ Ultima actualizacion: 26/12/2026 - Documentacion v3 (desarrollo local con OpenCo
 
 ## 2\. Resumen del estado
 
-* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentacion v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001-0005, seed, tests DB, purge), F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catalogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API) y F4.1/F4.2 (`MapView` en MapLibre con centro, zoom, `maxBounds`, controles, atribucion visible, contorno de geocerca y validacion de la geocerca).
+* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentacion v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001-0005, seed, tests DB, purge), F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catalogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API) y F4.1/F4.2 (`MapView` en MapLibre con centro, zoom, `maxBounds`, controles, atribucion visible, worker configurado para Vite, carga de `.env` raiz en API/web, contorno de geocerca y geocerca final ajustada).
 * **En curso:** ---
 * **Pendientes:** F4.3-F4.8 (mapa), F5-F15; confirmacion visual del contorno de geocerca ajustado por el usuario antes de F4.3.
 * **Proximo paso:** F4.3 [AGENTE] (hook `useReports(filters)` con TanStack Query contra `/api/reports`), previo OK del usuario.
@@ -117,6 +117,16 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas \[AGENTE]/\[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8. Registro de sesiones
+
+### Cierre de sesion 26/12/2026 - OpenCode / DeepSeek V4.1 Flash
+
+* Pasos hechos: F4.2 completo (componente `MapView` en MapLibre, correccion de carga de `.env` raiz en API y Vite, correccion de URL del worker de MapLibre para Vite, geocerca ajustada tras validacion visual a `-59.08..-58.875`, `-27.545..-27.378` con test de regresion y seed alineado). Commits: `4c02ab9`, `6148b31`, `933dfd9`, `381efde`.
+* Decisiones nuevas: ninguna. Se confirman los valores finales de la geocerca en §1 y se mantiene D-025 (MapTiler `dataviz-v4`/`dataviz-v4-dark`, restriccion a `localhost`/`127.0.0.1`).
+* Cambios en esquema / variables / endpoints: sin cambios de esquema ni endpoints. `.env` sigue en la raiz e ignorado por Git; `apps/web/vite.config.ts` usa `envDir: '../..'` y `apps/api/src/server.ts` carga `../../../.env` explicitamente.
+* Pendientes: F4.3-F4.8 (mapa), F5 (filtros), F6 (reporte ciudadano), F7 (votos y bajas), F8 (admin), F9-F15; falta que el usuario confirme visualmente el rectangulo ajustado o dé OK para seguir.
+* Bloqueos: ninguno. Repositorio remoto `origin/main` actualizado con `git push`.
+* Proximo paso: F4.3 [AGENTE] (hook `useReports(filters)` con TanStack Query contra `/api/reports`), previo OK del usuario.
+* Verificacion del cierre: `npm run check` verde (lint, typecheck, 6 archivos de test / 24 tests, build); `git status` limpio; `.env` ignorado y sin secretos en archivos rastreados ni en commits.
 
 ### Sesion 25/12/2026 - OpenCode / Big Pickle (F4.2)
 
