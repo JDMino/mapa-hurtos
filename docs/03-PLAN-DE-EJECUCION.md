@@ -1,4 +1,4 @@
-﻿# 03 Â· Plan de ejecuciÃ³n (local primero, para trabajar con OpenCode)
+# 03 Â· Plan de ejecuciÃ³n (local primero, para trabajar con OpenCode)
 
 > Cada paso tiene ID (F2.3), una \\\*\\\*etiqueta de quiÃ©n lo hace\\\*\\\* y un \\\*\\\*"Hecho cuando"\\\*\\\* verificable.
 > - \\\*\\\*\\\[AGENTE]\\\*\\\* lo hace el agente solo (cÃ³digo, archivos, comandos dentro del proyecto).
@@ -125,7 +125,7 @@
 * [x] **F4.4 [AGENTE] Capa de calor** con `weight`, intensidad y radio por zoom, rampa de color accesible (no solo rojo).
 * [x] **F4.5 [AGENTE] Capa de puntos** a zoom alto (color + forma por tipo) y popup con detalle y enlace de fuente si es de prensa.
 * [x] **F4.6 [AGENTE] Selector calor/puntos, leyenda y aviso** "reportes ciudadanos no verificados".
-* \[ ] **F4.7 \[AGENTE] Estados:** cargando, vacÃ­o, error, contador de resultados; banner desde `/api/settings`.
+* [x] **F4.7 [AGENTE] Estados:** cargando, vacio, error, contador de resultados; banner desde `/api/settings`.
 * \[ ] **F4.8 \[AGENTE] BotÃ³n "mi ubicaciÃ³n"** (permiso opcional del navegador).
 
 **Hecho cuando:** el mapa muestra calor y puntos con la semilla, de forma fluida.
