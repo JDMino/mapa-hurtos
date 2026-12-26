@@ -2,7 +2,7 @@
 
 > \\\*\\\*Fuente de verdad del progreso.\\\*\\\* El agente lo lee al empezar cada sesi├│n y lo actualiza al terminar cada paso. Si otro documento lo contradice, manda este.
 
-Ultima actualizacion: 26/12/2026 - Documentacion v3 (desarrollo local con OpenCode, sin Docker, API propia). Cierre de sesion: F4.6 completo + ajuste mobile del overlay (valores visuales validados por el usuario).
+Ultima actualizacion: 26/12/2026 - Documentacion v3 (desarrollo local con OpenCode, sin Docker, API propia). Cierre de sesion: F4.6 completo + overlay mobile colapsable (valores visuales validados por el usuario).
 
 ## 1\. Entorno (completar en F0)
 
@@ -117,6 +117,15 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas \[AGENTE]/\[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8. Registro de sesiones
+
+### Sesion 26/12/2026 - OpenCode / Big Pickle (F4.6 overlay mobile colapsable)
+
+* Completado: segundo ajuste visual de F4.6 en mobile (tambien en horizontal). `apps/web/src/features/map/MapOverlay.tsx` ahora muestra siempre el aviso compacto + boton `Controles`/`Ocultar`; el selector y la leyenda arrancan colapsados en pantallas chicas/rotadas (se abren por defecto solo desde 1024px de ancho) y el panel queda mas angosto (`max-w-sm`), sin tapar los botones de zoom. Accesible con `aria-expanded`/`aria-controls`.
+* Decisiones nuevas: ninguna.
+* Cambios en esquema / variables / endpoints: sin cambios.
+* Verificacion real: `npm run check` verde (lint, typecheck, 12 archivos de test / 41 tests, build).
+* Pendientes o bloqueos: sin bloqueos. F4.7 no iniciado (esperando OK).
+* Proximo paso: F4.7 [AGENTE] (estados y banner desde `/api/settings`), previo OK del usuario.
 
 ### Sesion 26/12/2026 - OpenCode / Big Pickle (F4.6 ajuste mobile)
 
