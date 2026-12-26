@@ -27,7 +27,7 @@ Ultima actualizacion: 26/12/2026 - Documentacion v3 (desarrollo local con OpenCo
 
 * **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentacion v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001-0005, seed, tests DB, purge), F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catalogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API) y F4 completo (`MapView` en MapLibre, geocerca ajustada, hook `useReports(filters)`, calor/puntos con popup, selector de vista, leyenda/aviso, estados/banner y boton "mi ubicacion").
 * **En curso:** ---
-* **Pendientes:** F5-F15; validaciones visuales de F4.1-F4.6 confirmadas por el usuario; falta confirmacion visual de F4.7/F4.8 (estados/banner y mi ubicacion).
+* **Pendientes:** F5-F15. Validaciones visuales de F4.1-F4.8 confirmadas por el usuario (geocerca, calor, puntos/popup, selector/leyenda/aviso, overlay mobile, estados/banner y mi ubicacion).
 * **Proximo paso:** F5.1 [AGENTE] (estado de filtros en la URL), previo OK del usuario.
 * **Bloqueos:** ninguno
 
@@ -117,6 +117,17 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas \[AGENTE]/\[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8. Registro de sesiones
+
+### Cierre de sesion 26/12/2026 - OpenCode / Big Pickle
+
+* Pasos hechos: F4.3-F4.8 completados (hook useReports, calor, puntos+popup, selector/leyenda/aviso, estados+banner, mi ubicacion) + ajustes mobile del overlay validados por el usuario. Commits: aa3a0be, 389c639, a429ae7, b2fed75, 0803034, 99f7cd3, c72298d, c2bbfd9.
+* Decisiones nuevas: ninguna (modo de vista sigue local; F5.1 lo pasa a URL).
+* Cambios en esquema / variables / endpoints: sin cambios. Se consumen endpoints existentes /api/reports y /api/settings.
+* Pendientes: F5-F15. Sin confirmaciones visuales pendientes de F4.
+* Bloqueos: ninguno.
+* Proximo paso: F5.1 [AGENTE] (estado de filtros en la URL: dias, tipos, franja, violencia, vista).
+* Verificacion del cierre: 
+pm run check verde (lint, typecheck, 13 archivos de test / 43 tests, build); git status limpio; .env ignorado; sin secretos en archivos rastreados.
 
 ### Sesion 26/12/2026 - OpenCode / Big Pickle (F4.8)
 
