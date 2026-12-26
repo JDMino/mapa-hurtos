@@ -2,7 +2,7 @@
 
 > \\\*\\\*Fuente de verdad del progreso.\\\*\\\* El agente lo lee al empezar cada sesi├│n y lo actualiza al terminar cada paso. Si otro documento lo contradice, manda este.
 
-Ultima actualizacion: 26/12/2026 - Documentacion v3 (desarrollo local con OpenCode, sin Docker, API propia). Cierre de sesion: F4.6 completo (selector de vista, leyenda y aviso).
+Ultima actualizacion: 26/12/2026 - Documentacion v3 (desarrollo local con OpenCode, sin Docker, API propia). Cierre de sesion: F4.6 completo + ajuste mobile del overlay (valores visuales validados por el usuario).
 
 ## 1\. Entorno (completar en F0)
 
@@ -27,7 +27,7 @@ Ultima actualizacion: 26/12/2026 - Documentacion v3 (desarrollo local con OpenCo
 
 * **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentacion v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001-0005, seed, tests DB, purge), F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catalogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API) y F4.1-F4.6 (`MapView` en MapLibre, geocerca ajustada, hook `useReports(filters)`, capa de calor/puntos con popup, selector de vista, leyenda y aviso).
 * **En curso:** ---
-* **Pendientes:** F4.7-F4.8 (mapa), F5-F15; confirmacion visual del contorno de geocerca, calor, puntos/popup y selector/leyenda por el usuario cuando pruebe el mapa.
+* **Pendientes:** F4.7-F4.8 (mapa), F5-F15; validaciones visuales de F4.1-F4.6 confirmadas por el usuario (geocerca, calor, puntos/popup, selector/leyenda/aviso).
 * **Proximo paso:** F4.7 [AGENTE] (estados: cargando, vacío, error, contador de resultados; banner desde `/api/settings`), previo OK del usuario.
 * **Bloqueos:** ninguno
 
@@ -117,6 +117,15 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas \[AGENTE]/\[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8. Registro de sesiones
+
+### Sesion 26/12/2026 - OpenCode / Big Pickle (F4.6 ajuste mobile)
+
+* Completado: ajuste visual de F4.6 en mobile. `apps/web/src/features/map/MapOverlay.tsx` ahora reserva espacio a la derecha en pantallas chicas (`left-0 right-14 ... sm:right-0`) para no tapar los botones de zoom (`+`/`-`) de MapLibre ubicados arriba a la derecha; en desktop no cambia el layout. Confirmaciones visuales pendientes de F4.1-F4.6: todas OK segun el usuario.
+* Decisiones nuevas: ninguna.
+* Cambios en esquema / variables / endpoints: sin cambios.
+* Verificacion real: `npm run check` verde (lint, typecheck, 12 archivos de test / 41 tests, build).
+* Pendientes o bloqueos: sin bloqueos. F4.7 no iniciado (esperando OK).
+* Proximo paso: F4.7 [AGENTE] (estados y banner desde `/api/settings`), previo OK del usuario.
 
 ### Sesion 26/12/2026 - OpenCode / Big Pickle (F4.6)
 

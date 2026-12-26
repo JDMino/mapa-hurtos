@@ -11,7 +11,7 @@ const MODES: MapViewMode[] = ['calor', 'puntos', 'ambos']
 
 export function MapOverlay({ mode, onModeChange }: MapOverlayProps) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col gap-2 p-3 sm:items-start">
+    <div className="pointer-events-none absolute left-0 right-14 top-0 z-10 flex flex-col gap-2 p-3 sm:right-0 sm:items-start">
       <div className="pointer-events-auto w-full max-w-md rounded-lg bg-white/95 p-3 shadow-md ring-1 ring-black/10 backdrop-blur dark:bg-slate-900/95 dark:text-slate-100 dark:ring-white/10">
         <p className="text-xs font-medium text-amber-800 dark:text-amber-300" role="status">
           Reportes ciudadanos no verificados. Las ubicaciones son aproximadas.
