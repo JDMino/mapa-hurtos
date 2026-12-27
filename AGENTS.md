@@ -22,7 +22,8 @@ Si hay contradicción, manda `docs/04`, luego `docs/02`.
 
 ## Cómo trabajar (modelo gratuito: ir de a poco)
 - **Una tarea pequeña por vez** (1–3 archivos). Confirmar que funciona antes de seguir.
-- Después de cada tarea: correr `npm run check` (lint + tipos + tests + build, cuando exista) y reportar el resultado real. Si falla, corregir antes de seguir. **Nunca decir "listo" sin haber ejecutado la verificación.**
+- Después de cada tarea: correr `npm run check` (codificación de docs + lint + tipos + tests + build, cuando exista) y reportar el resultado real. Si falla, corregir antes de seguir. **Nunca decir "listo" sin haber ejecutado la verificación.**
+- Editar `docs/03` y `docs/04` siempre en UTF-8 con la herramienta de archivos: **no** usar `Set-Content`/`Out-File` ni redirecciones de PowerShell 5.1 (cambian la codificación y corrompen tildes). `npm run check:docs` detecta cualquier regresión.
 - Hacer **commit** al terminar cada paso (`feat:`, `fix:`, `docs:`, `chore:`) y marcar el paso en `docs/04`.
 - Si no estás seguro de una API o versión de una librería, **leer su documentación o `node_modules`** en lugar de inventar. No asumir versiones.
 - Si fallás dos veces en lo mismo, **detenerte**, resumir el error y proponer opciones al usuario. No entrar en bucles.
