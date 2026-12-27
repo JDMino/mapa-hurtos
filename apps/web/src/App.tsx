@@ -17,8 +17,8 @@ export default function App() {
     <main className="relative h-svh w-full">
       <MapView className="h-full w-full" reports={reports} mode={viewState.vista} />
       <MapOverlay
-        mode={viewState.vista}
-        onModeChange={(vista) => updateViewState({ vista })}
+        viewState={viewState}
+        onViewStateChange={updateViewState}
         reportCount={reportsQuery.data ? reportCount : undefined}
         isLoading={reportsQuery.isLoading}
         isError={reportsQuery.isError}

@@ -1,18 +1,18 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import { CRIME_TYPE_LABELS, CRIME_TYPES } from '@mapa/shared'
+import { FilterPanel } from '../filters/FilterPanel.tsx'
+import type { ViewState } from '../filters/urlFilters.ts'
 import { CRIME_TYPE_COLORS } from './pointLayer.ts'
-import { MAP_VIEW_MODE_LABELS, type MapViewMode } from './mapViewMode.ts'
 
 type MapOverlayProps = {
-  mode: MapViewMode
-  onModeChange: (mode: MapViewMode) => void
+  viewState: ViewState
+  onViewStateChange: (patch: Partial<ViewState>) => void
   reportCount?: number
   isLoading?: boolean
   isError?: boolean
   bannerText?: string | null
 }
 
-const MODES: MapViewMode[] = ['calor', 'puntos', 'ambos']
 const DESKTOP_QUERY = '(min-width: 1024px)'
 
 function getDefaultPanelOpen(): boolean {
@@ -21,8 +21,8 @@ function getDefaultPanelOpen(): boolean {
 }
 
 export function MapOverlay({
-  mode,
-  onModeChange,
+  viewState,
+  onViewStateChange,
   reportCount,
   isLoading = false,
   isError = false,
@@ -58,7 +58,7 @@ export function MapOverlay({
 
   return (
     <div className="pointer-events-none absolute left-0 right-14 top-0 z-10 flex flex-col gap-2 p-3 sm:right-0 sm:items-start">
-      <div className="pointer-events-auto w-full max-w-sm rounded-lg bg-white/95 p-2.5 shadow-md ring-1 ring-black/10 backdrop-blur dark:bg-slate-900/95 dark:text-slate-100 dark:ring-white/10 sm:p-3">
+      <div className="pointer-events-auto max-h-[calc(100svh-1.5rem)] w-full max-w-sm overflow-y-auto rounded-lg bg-white/95 p-2.5 shadow-md ring-1 ring-black/10 backdrop-blur dark:bg-slate-900/95 dark:text-slate-100 dark:ring-white/10 sm:p-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p
@@ -80,7 +80,7 @@ export function MapOverlay({
             onClick={handleToggle}
             className="shrink-0 rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-800 transition-colors hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
           >
-            {panelOpen ? 'Ocultar' : 'Controles'}
+            {panelOpen ? 'Ocultar' : 'Filtros'}
           </button>
         </div>
 
@@ -100,42 +100,10 @@ export function MapOverlay({
         ) : null}
 
         {panelOpen && (
-          <div
-            id="map-overlay-controls"
-            className="mt-2 border-t border-slate-200 pt-2 dark:border-slate-700"
-          >
-            <div>
-              <p className="mb-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                Vista
-              </p>
-              <div
-                className="flex flex-wrap gap-2"
-                role="group"
-                aria-label="Selector de vista del mapa"
-              >
-                {MODES.map((option) => {
-                  const selected = mode === option
-                  return (
-                    <button
-                      key={option}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => onModeChange(option)}
-                      className={
-                        'rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ' +
-                        (selected
-                          ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
-                          : 'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700')
-                      }
-                    >
-                      {MAP_VIEW_MODE_LABELS[option]}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
+          <div id="map-overlay-controls">
+            <FilterPanel viewState={viewState} onChange={onViewStateChange} />
 
-            <div className="mt-3">
+            <div className="mt-3 border-t border-slate-200 pt-2 dark:border-slate-700">
               <p className="mb-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
                 Leyenda
               </p>
