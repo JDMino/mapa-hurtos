@@ -1,7 +1,7 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import { CRIME_TYPE_LABELS, CRIME_TYPES } from '@mapa/shared'
 import { FilterPanel } from '../filters/FilterPanel.tsx'
-import type { ViewState } from '../filters/urlFilters.ts'
+import { buildViewStateSearch, type ViewState } from '../filters/urlFilters.ts'
 import { CRIME_TYPE_COLORS } from './pointLayer.ts'
 
 type MapOverlayProps = {
@@ -29,7 +29,15 @@ export function MapOverlay({
   bannerText,
 }: MapOverlayProps) {
   const [panelOpen, setPanelOpen] = useState(getDefaultPanelOpen)
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle')
   const userToggledRef = useRef(false)
+  const copyTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -44,6 +52,19 @@ export function MapOverlay({
   const handleToggle = () => {
     userToggledRef.current = true
     setPanelOpen((open) => !open)
+  }
+
+  const handleCopyLink = async () => {
+    const url = `${window.location.origin}${window.location.pathname}${buildViewStateSearch(viewState)}${window.location.hash}`
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard no disponible')
+      await navigator.clipboard.writeText(url)
+      setCopyStatus('copied')
+    } catch {
+      setCopyStatus('error')
+    }
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current)
+    copyTimerRef.current = window.setTimeout(() => setCopyStatus('idle'), 3000)
   }
 
   const statusMessage = isLoading
@@ -73,16 +94,43 @@ export function MapOverlay({
               </p>
             ) : null}
           </div>
-          <button
-            type="button"
-            aria-expanded={panelOpen}
-            aria-controls="map-overlay-controls"
-            onClick={handleToggle}
-            className="shrink-0 rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-800 transition-colors hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-          >
-            {panelOpen ? 'Ocultar' : 'Filtros'}
-          </button>
+          <div className="flex shrink-0 flex-wrap justify-end gap-1">
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              title="Copiar enlace de esta vista"
+              className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-800 transition-colors hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            >
+              Copiar enlace
+            </button>
+            <button
+              type="button"
+              aria-expanded={panelOpen}
+              aria-controls="map-overlay-controls"
+              onClick={handleToggle}
+              className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-800 transition-colors hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            >
+              {panelOpen ? 'Ocultar' : 'Filtros'}
+            </button>
+          </div>
         </div>
+
+        {copyStatus !== 'idle' ? (
+          <p
+            className={
+              'mt-2 text-[11px] ' +
+              (copyStatus === 'error'
+                ? 'text-red-700 dark:text-red-300'
+                : 'text-slate-600 dark:text-slate-300')
+            }
+            role="status"
+            aria-live="polite"
+          >
+            {copyStatus === 'copied'
+              ? 'Enlace copiado. Podés compartir esta vista.'
+              : 'No se pudo copiar. Copiá la URL de la barra del navegador.'}
+          </p>
+        ) : null}
 
         {statusMessage ? (
           <p

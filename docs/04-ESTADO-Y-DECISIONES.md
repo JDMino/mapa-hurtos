@@ -2,7 +2,7 @@
 
 > \\\*\\\*Fuente de verdad del progreso.\\\*\\\* El agente lo lee al empezar cada sesi├│n y lo actualiza al terminar cada paso. Si otro documento lo contradice, manda este.
 
-Ultima actualizacion: 27/12/2026 - Documentacion v3 (desarrollo local con OpenCode, sin Docker, API propia). Cierre de sesion: F5.3 completo (tests de mapeo de filtros). F5 en curso.
+Ultima actualizacion: 27/12/2026 - Documentacion v3 (desarrollo local con OpenCode, sin Docker, API propia). Cierre de sesion: F5.4 completo (copiar enlace). F5 completa.
 
 ## 1\. Entorno (completar en F0)
 
@@ -25,10 +25,10 @@ Ultima actualizacion: 27/12/2026 - Documentacion v3 (desarrollo local con OpenCo
 
 ## 2\. Resumen del estado
 
-* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentacion v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001-0005, seed, tests DB, purge), F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catalogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API) y F4 completo (`MapView` en MapLibre, geocerca ajustada, hook `useReports(filters)`, calor/puntos con popup, selector de vista, leyenda/aviso, estados/banner y boton "mi ubicacion"), F5.1 completo (estado de filtros y vista en la URL), F5.2 completo (UI mobile first de filtros con panel colapsable y restablecer) y F5.3 completo (tests del mapeo filtros ↔ URL ↔ parámetros de API).
-* **En curso:** F5 (F5.1-F5.3 hechos)
-* **Pendientes:** F5.4, F6-F15. Validaciones visuales de F4.1-F4.8 confirmadas por el usuario (geocerca, calor, puntos/popup, selector/leyenda/aviso, overlay mobile, estados/banner y mi ubicacion).
-* **Proximo paso:** F5.4 [AGENTE] (botón "copiar enlace" de la vista actual), previo OK del usuario.
+* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentacion v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001-0005, seed, tests DB, purge), F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catalogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API) y F4 completo (`MapView` en MapLibre, geocerca ajustada, hook `useReports(filters)`, calor/puntos con popup, selector de vista, leyenda/aviso, estados/banner y boton "mi ubicacion"), F5.1 completo (estado de filtros y vista en la URL), F5.2 completo (UI mobile first de filtros con panel colapsable y restablecer), F5.3 completo (tests del mapeo filtros ↔ URL ↔ parámetros de API) y F5.4 completo (botón "copiar enlace" de la vista actual).
+* **En curso:** ---
+* **Pendientes:** F6-F15. Validaciones visuales de F4.1-F4.8 confirmadas por el usuario (geocerca, calor, puntos/popup, selector/leyenda/aviso, overlay mobile, estados/banner y mi ubicacion); falta confirmacion visual de F5.1-F5.4.
+* **Proximo paso:** F6.1 [TUTORIAL] (Turnstile en modo prueba: obtener claves de prueba de Cloudflare y cargarlas en `.env`), previo OK del usuario.
 * **Bloqueos:** ninguno
 
 ## 3\. Avance por fase
@@ -38,7 +38,7 @@ Ultima actualizacion: 27/12/2026 - Documentacion v3 (desarrollo local con OpenCo
 * [x] **F2** Base de datos local (F2.1?F2.7) ? completa
 * [x] **F3** API base (F3.1-F3.5) — completa
 * [x] **F4** Mapa (F4.1-F4.8) - completa
-* \[ ] **F5** Filtros (F5.1뿯½뿯½뿯½F5.4)
+* [x] **F5** Filtros (F5.1뿯½뿯½뿯½F5.4)
 * \[ ] **F6** Reporte ciudadano (F6.1뿯½뿯½뿯½F6.6)
 * \[ ] **F7** Votos y bajas (F7.1뿯½뿯½뿯½F7.4)
 * \[ ] **F8** Panel de administraci├│n (F8.1뿯½뿯½뿯½F8.17)
@@ -50,7 +50,7 @@ Ultima actualizacion: 27/12/2026 - Documentacion v3 (desarrollo local con OpenCo
 * \[ ] **F14** Siembra y lanzamiento (F14.1뿯½뿯½뿯½F14.6)
 * \[ ] **F15** Portfolio (F15.1뿯½뿯½뿯½F15.4)
 
-Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.7, F1.8, F1.9, F1.10, F2.1, F2.2, F2.3, F2.4, F2.5, F2.6, F2.7, F3.1, F3.2, F3.3, F3.4, F3.5, F4.1, F4.2, F4.3, F4.4, F4.5, F4.6, F4.7, F4.8, F5.1, F5.2, F5.3
+Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.7, F1.8, F1.9, F1.10, F2.1, F2.2, F2.3, F2.4, F2.5, F2.6, F2.7, F3.1, F3.2, F3.3, F3.4, F3.5, F4.1, F4.2, F4.3, F4.4, F4.5, F4.6, F4.7, F4.8, F5.1, F5.2, F5.3, F5.4
 
 ## 4\. Registro de decisiones
 
@@ -128,6 +128,15 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 * Proximo paso: F5.1 [AGENTE] (estado de filtros en la URL: dias, tipos, franja, violencia, vista).
 * Verificacion del cierre: 
 pm run check verde (lint, typecheck, 13 archivos de test / 43 tests, build); git status limpio; .env ignorado; sin secretos en archivos rastreados.
+
+### Sesion 27/12/2026 - OpenCode / Big Pickle (F5.4)
+
+* Completado: F5.4 [AGENTE] (botón "copiar enlace"): `apps/web/src/features/map/MapOverlay.tsx` agrega un botón siempre visible junto a "Filtros"/"Ocultar" que arma la URL canónica de la vista actual (`origin + pathname + buildViewStateSearch(viewState) + hash`) y la copia con `navigator.clipboard.writeText`; muestra confirmación o un mensaje claro si el navegador no permite copiar, con limpieza del timer al desmontar. F5 queda completa.
+* Decisiones nuevas: ninguna.
+* Cambios en esquema / variables / endpoints: sin cambios.
+* Verificacion real: `npm run check` verde (lint, typecheck, 14 archivos de test / 50 tests, build).
+* Pendientes o bloqueos: sin bloqueos. Falta confirmacion visual del usuario (copiar enlace y pegarlo en otra pestaña para verificar la vista).
+* Proximo paso: F6.1 [TUTORIAL] (Turnstile en modo prueba), previo OK del usuario.
 
 ### Sesion 27/12/2026 - OpenCode / Big Pickle (F5.3)
 
