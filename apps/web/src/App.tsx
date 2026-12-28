@@ -54,6 +54,7 @@ export default function App() {
         onViewStateChange={updateViewState}
         onReportButtonClick={handleReportButtonClick}
         reportingEnabled={settingsQuery.data?.reporting_enabled ?? false}
+        settingsLoading={settingsQuery.isLoading}
         isPicking={isPicking}
         reportCount={reportsQuery.data ? reportCount : undefined}
         isLoading={reportsQuery.isLoading}

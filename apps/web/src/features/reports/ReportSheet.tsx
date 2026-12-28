@@ -23,7 +23,12 @@ import {
   type CreateReportInput,
   type LngLat,
 } from '@mapa/shared'
-import { CreateReportError, createReport, type CreateReportErrorCode } from './createReportApi.ts'
+import {
+  CreateReportError,
+  createReport,
+  reportErrorMessage,
+  type CreateReportErrorCode,
+} from './createReportApi.ts'
 import { TurnstileWidget } from './TurnstileWidget.tsx'
 
 type FieldKey = keyof Omit<CreateReportInput, 'turnstileToken' | 'lat' | 'lng'>
@@ -61,25 +66,6 @@ const FIELDS: FieldDescriptor[] = [
     labels: DENOUNCED_STATUS_LABELS,
   },
 ]
-
-function errorMessage(code: CreateReportErrorCode): string {
-  switch (code) {
-    case 'rate_limited':
-      return 'Alcanzaste el límite diario de reportes. Probá de nuevo mañana.'
-    case 'reporting_paused':
-      return 'Los reportes están pausados en este momento.'
-    case 'outside_geofence':
-      return 'La ubicación está fuera de Gran Resistencia.'
-    case 'invalid_date':
-      return 'La fecha elegida está fuera del período permitido.'
-    case 'captcha_failed':
-      return 'No se pudo verificar el captcha. Probá de nuevo.'
-    case 'network_error':
-      return 'No se pudo conectar. Revisá tu conexión e intentá de nuevo.'
-    default:
-      return 'No se pudo enviar el reporte. Probá de nuevo.'
-  }
-}
 
 function ChoiceField({
   id,
@@ -132,7 +118,10 @@ export function ReportSheet({ point, onClose, onCreated }: ReportSheetProps) {
   const [form, setForm] = useState<Partial<Record<FieldKey, string>>>({})
   const [token, setToken] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [errorState, setErrorState] = useState<{
+    code: CreateReportErrorCode
+    message: string
+  } | null>(null)
   const [created, setCreated] = useState(false)
 
   const snapped = snapPoint(point)
@@ -140,10 +129,10 @@ export function ReportSheet({ point, onClose, onCreated }: ReportSheetProps) {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setError(null)
+    setErrorState(null)
     const parsed = createReportSchema.safeParse({ ...form, lat: point.lat, lng: point.lng, turnstileToken: token })
     if (!parsed.success) {
-      setError('Completá todos los campos y la verificación antes de enviar.')
+      setErrorState({ code: 'invalid_body', message: reportErrorMessage('invalid_body') })
       return
     }
 
@@ -152,11 +141,12 @@ export function ReportSheet({ point, onClose, onCreated }: ReportSheetProps) {
       await createReport(parsed.data)
       setCreated(true)
     } catch (err) {
-      setError(
-        err instanceof CreateReportError
-          ? errorMessage(err.code)
-          : 'No se pudo enviar el reporte. Probá de nuevo.',
-      )
+      const code = err instanceof CreateReportError ? err.code : 'internal_error'
+      setErrorState({ code, message: reportErrorMessage(code) })
+      if (code === 'captcha_failed' || code === 'rate_limited') {
+        window.turnstile?.reset()
+        setToken(null)
+      }
     } finally {
       setSubmitting(false)
     }
@@ -239,10 +229,23 @@ export function ReportSheet({ point, onClose, onCreated }: ReportSheetProps) {
               )}
             </div>
 
-            {error ? (
-              <p className="mt-3 text-xs text-red-700 dark:text-red-300" role="alert">
-                {error}
-              </p>
+            {errorState ? (
+              <div
+                className="mt-3 rounded-md bg-red-50 p-2.5 text-xs text-red-800 ring-1 ring-red-200 dark:bg-red-950/40 dark:text-red-200 dark:ring-red-900"
+                role="alert"
+                aria-live="assertive"
+              >
+                <p>{errorState.message}</p>
+                {errorState.code === 'outside_geofence' ? (
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="mt-1.5 font-semibold underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                  >
+                    Elegir otra ubicación
+                  </button>
+                ) : null}
+              </div>
             ) : null}
 
             <div className="mt-4 flex gap-2">

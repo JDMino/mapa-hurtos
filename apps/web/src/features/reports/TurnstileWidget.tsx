@@ -12,6 +12,7 @@ type TurnstileInstance = {
     },
   ) => string
   remove: (widgetId: string) => void
+  reset: () => void
 }
 
 declare global {

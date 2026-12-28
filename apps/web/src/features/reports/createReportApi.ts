@@ -23,6 +23,28 @@ export class CreateReportError extends Error {
   }
 }
 
+export function reportErrorMessage(code: CreateReportErrorCode): string {
+  switch (code) {
+    case 'rate_limited':
+      return 'Llegaste al límite diario de reportes. Probá de nuevo mañana.'
+    case 'reporting_paused':
+      return 'Los reportes están pausados en este momento. Probá más tarde.'
+    case 'outside_geofence':
+      return 'Esa ubicación queda fuera de Gran Resistencia. Elegí otro punto en el mapa.'
+    case 'invalid_date':
+      return 'La fecha elegida está fuera del período permitido. Elegí otra opción.'
+    case 'captcha_failed':
+      return 'No se pudo verificar la seguridad del formulario. Probá de nuevo en unos segundos.'
+    case 'network_error':
+      return 'No se pudo conectar con el servidor. Revisá tu conexión e intentá de nuevo.'
+    case 'invalid_body':
+    case 'invalid_json':
+      return 'Faltan datos o algún valor no es válido. Revisá el formulario e intentá de nuevo.'
+    default:
+      return 'No se pudo enviar el reporte. Probá de nuevo en unos minutos.'
+  }
+}
+
 const KNOWN_CODES = new Set<CreateReportErrorCode>([
   'invalid_json',
   'invalid_body',

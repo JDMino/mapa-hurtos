@@ -2,7 +2,7 @@
 
 > **Fuente de verdad del progreso.** El agente lo lee al empezar cada sesión y lo actualiza al terminar cada paso. Si otro documento lo contradice, manda este.
 
-Última actualización: 28/12/2026 · Documentación v3 (desarrollo local con OpenCode, sin Docker, API propia). F5 completa y confirmada visualmente; F6.1–F6.3 completos (alta ciudadana de punta a punta). Verificación verde y remoto actualizado.
+Última actualización: 28/12/2026 · Documentación v3 (desarrollo local con OpenCode, sin Docker, API propia). F5 completa y confirmada visualmente; F6.1–F6.4 completos (alta ciudadana de punta a punta con manejo claro de errores). Verificación verde y remoto actualizado.
 
 ## 1\. Entorno (completar en F0)
 
@@ -25,10 +25,10 @@
 
 ## 2\. Resumen del estado
 
-* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentación v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001–0005, seed, tests DB, purge), F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catálogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API), F4 completo (`MapView` en MapLibre, geocerca ajustada, hook `useReports(filters)`, calor/puntos con popup, selector de vista, leyenda/aviso, estados/banner y botón "mi ubicación"), F5 completo (F5.1–F5.4: filtros y vista en la URL, UI mobile first, tests de mapeo y botón "copiar enlace"), F6.1 completo (claves de prueba de Turnstile cargadas en `.env` por el usuario), F6.2 completo (`POST /api/reports` con flujo completo de `docs/02` §7 y tests) y F6.3 completo (UI del reporte: selección de ubicación, hoja inferior con catálogos, widget Turnstile y confirmación).
+* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentación v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001–0005, seed, tests DB, purge), F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catálogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API), F4 completo (`MapView` en MapLibre, geocerca ajustada, hook `useReports(filters)`, calor/puntos con popup, selector de vista, leyenda/aviso, estados/banner y botón "mi ubicación"), F5 completo (F5.1–F5.4: filtros y vista en la URL, UI mobile first, tests de mapeo y botón "copiar enlace"), F6.1 completo (claves de prueba de Turnstile cargadas en `.env` por el usuario), F6.2 completo (`POST /api/reports` con flujo completo de `docs/02` §7 y tests) y F6.3 completo (UI del reporte: selección de ubicación, hoja inferior con catálogos, widget Turnstile y confirmación, validada visualmente por el usuario), y F6.4 completo (mensajes claros y recuperación ante 429, 503, 422 y fallos de red).
 * **En curso:** —
-* **Pendientes:** F6.4–F6.6 y F7–F15. Validaciones visuales de F4.1–F4.8 y F5.1–F5.4 confirmadas por el usuario; falta validación visual de F6.3.
-* **Próximo paso:** F6.4 [AGENTE] (errores claros en la UI: 429, 503, 422, red), previo OK del usuario.
+* **Pendientes:** F6.5–F6.6 y F7–F15. Validaciones visuales de F4.1–F4.8, F5.1–F5.4 y F6.3 confirmadas por el usuario; falta validación visual de F6.4.
+* **Próximo paso:** F6.5 [AGENTE] (aviso de duplicados: sugerir confirmar si hay reportes parecidos cerca y en las últimas 24 h), previo OK del usuario.
 * **Bloqueos:** ninguno
 
 ## 3\. Avance por fase
@@ -50,7 +50,7 @@
 * [ ] **F14** Siembra y lanzamiento (F14.1–F14.6)
 * [ ] **F15** Portfolio (F15.1–F15.4)
 
-Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.7, F1.8, F1.9, F1.10, F2.1, F2.2, F2.3, F2.4, F2.5, F2.6, F2.7, F3.1, F3.2, F3.3, F3.4, F3.5, F4.1, F4.2, F4.3, F4.4, F4.5, F4.6, F4.7, F4.8, F5.1, F5.2, F5.3, F5.4, F6.1, F6.2, F6.3
+Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.7, F1.8, F1.9, F1.10, F2.1, F2.2, F2.3, F2.4, F2.5, F2.6, F2.7, F3.1, F3.2, F3.3, F3.4, F3.5, F4.1, F4.2, F4.3, F4.4, F4.5, F4.6, F4.7, F4.8, F5.1, F5.2, F5.3, F5.4, F6.1, F6.2, F6.3, F6.4
 
 ## 4\. Registro de decisiones
 
@@ -117,6 +117,14 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas [AGENTE]/[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8\. Registro de sesiones
+
+### Sesión 28/12/2026 — OpenCode / Big Pickle (F6.4)
+
+* El usuario confirmó visualmente F6.3 (todo bien).
+* Completado: F6.4 [AGENTE]. Se extrajo `reportErrorMessage(code)` a `apps/web/src/features/reports/createReportApi.ts` con mensajes claros en español rioplatense para `rate_limited` (429), `reporting_paused` (503), `outside_geofence` y `invalid_date` (422), `captcha_failed` (403), `network_error` y respuestas inválidas, sin exponer detalles técnicos. `ReportSheet.tsx` muestra el error en un bloque `role="alert"` con `aria-live="assertive"`, ofrece "Elegir otra ubicación" cuando el error es `outside_geofence`, preserva el formulario para reintentar y resetea Turnstile tras `captcha_failed`/`rate_limited`. `MapOverlay.tsx` muestra un aviso visible cuando `reporting_enabled` es false (sin parpadeo durante la carga, usando `settingsLoading` desde `App.tsx`). `TurnstileWidget.tsx` declara `reset()` en la interfaz global. Tests nuevos en `createReportApi.test.ts`.
+* Decisiones nuevas: ninguna. Cambios en esquema / variables / endpoints: sin cambios.
+* Verificación real: `npm run check` verde (check:docs, lint, typecheck, 16 archivos / 66 tests, build).
+* Pendientes o bloqueos: sin bloqueos. Falta confirmación visual de F6.4. Próximo paso: F6.5 [AGENTE] (aviso de duplicados), previo OK del usuario.
 
 ### Sesión 28/12/2026 — OpenCode / Big Pickle (F6.3)
 

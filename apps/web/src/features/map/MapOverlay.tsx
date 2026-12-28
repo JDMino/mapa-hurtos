@@ -9,6 +9,7 @@ type MapOverlayProps = {
   onViewStateChange: (patch: Partial<ViewState>) => void
   onReportButtonClick: () => void
   reportingEnabled?: boolean
+  settingsLoading?: boolean
   isPicking?: boolean
   reportCount?: number
   isLoading?: boolean
@@ -28,6 +29,7 @@ export function MapOverlay({
   onViewStateChange,
   onReportButtonClick,
   reportingEnabled = false,
+  settingsLoading = false,
   isPicking = false,
   reportCount,
   isLoading = false,
@@ -73,6 +75,8 @@ export function MapOverlay({
     copyTimerRef.current = window.setTimeout(() => setCopyStatus('idle'), 3000)
   }
 
+  const paused = !settingsLoading && !reportingEnabled
+
   const statusMessage = isLoading
     ? 'Cargando reportes...'
     : isError
@@ -104,8 +108,14 @@ export function MapOverlay({
             <button
               type="button"
               onClick={onReportButtonClick}
-              disabled={!reportingEnabled && !isPicking}
-              title={!reportingEnabled ? 'Los reportes están pausados' : undefined}
+              disabled={(!reportingEnabled || settingsLoading) && !isPicking}
+              title={
+                paused
+                  ? 'Los reportes están pausados'
+                  : settingsLoading
+                    ? 'Cargando configuración...'
+                    : undefined
+              }
               className="rounded-md bg-slate-900 px-2 py-1 text-[11px] font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
             >
               {isPicking ? 'Cancelar' : 'Reportar'}
@@ -144,6 +154,12 @@ export function MapOverlay({
             {copyStatus === 'copied'
               ? 'Enlace copiado. Podés compartir esta vista.'
               : 'No se pudo copiar. Copiá la URL de la barra del navegador.'}
+          </p>
+        ) : null}
+
+        {paused ? (
+          <p className="mt-2 text-xs text-red-700 dark:text-red-300" role="status">
+            Los reportes están pausados en este momento.
           </p>
         ) : null}
 
