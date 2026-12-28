@@ -7,6 +7,9 @@ import { CRIME_TYPE_COLORS } from './pointLayer.ts'
 type MapOverlayProps = {
   viewState: ViewState
   onViewStateChange: (patch: Partial<ViewState>) => void
+  onReportButtonClick: () => void
+  reportingEnabled?: boolean
+  isPicking?: boolean
   reportCount?: number
   isLoading?: boolean
   isError?: boolean
@@ -23,6 +26,9 @@ function getDefaultPanelOpen(): boolean {
 export function MapOverlay({
   viewState,
   onViewStateChange,
+  onReportButtonClick,
+  reportingEnabled = false,
+  isPicking = false,
   reportCount,
   isLoading = false,
   isError = false,
@@ -95,6 +101,15 @@ export function MapOverlay({
             ) : null}
           </div>
           <div className="flex shrink-0 flex-wrap justify-end gap-1">
+            <button
+              type="button"
+              onClick={onReportButtonClick}
+              disabled={!reportingEnabled && !isPicking}
+              title={!reportingEnabled ? 'Los reportes están pausados' : undefined}
+              className="rounded-md bg-slate-900 px-2 py-1 text-[11px] font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
+            >
+              {isPicking ? 'Cancelar' : 'Reportar'}
+            </button>
             <button
               type="button"
               onClick={handleCopyLink}

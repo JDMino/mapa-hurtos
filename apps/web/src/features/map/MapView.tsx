@@ -5,10 +5,11 @@ import {
   Popup,
   ScaleControl,
   setWorkerUrl,
+  type MapMouseEvent,
 } from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import type { FeatureCollection, Polygon } from 'geojson'
-import { GRAN_RESISTENCIA_BBOX, GRAN_RESISTENCIA_CENTER } from '@mapa/shared'
+import { GRAN_RESISTENCIA_BBOX, GRAN_RESISTENCIA_CENTER, isWithinGeofence, type LngLat } from '@mapa/shared'
 import type { PublicReport } from '../reports/reportsApi.ts'
 import { REPORTS_POINTS_LAYER_ID } from './pointLayer.ts'
 import { formatReportPopupHtml, popupFieldsFromProperties } from './popupContent.ts'
@@ -20,6 +21,9 @@ type MapViewProps = {
   className?: string
   reports?: PublicReport[]
   mode?: MapViewMode
+  picking?: boolean
+  onPickLocation?: (point: LngLat) => void
+  onCancelPick?: () => void
   onLoad?: (map: MapLibreMap) => void
 }
 
@@ -57,20 +61,58 @@ export default function MapView({
   className,
   reports = [],
   mode = DEFAULT_MAP_VIEW_MODE,
+  picking = false,
+  onPickLocation,
+  onCancelPick,
   onLoad,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const popupRef = useRef<Popup | null>(null)
   const onLoadRef = useRef(onLoad)
+  const onPickRef = useRef(onPickLocation)
+  const pickingRef = useRef(picking)
   const reportsRef = useRef(reports)
   const modeRef = useRef(mode)
   const [locateError, setLocateError] = useState<string | null>(null)
   const [isLocating, setIsLocating] = useState(false)
+  const [pickError, setPickError] = useState<string | null>(null)
 
   useEffect(() => {
     onLoadRef.current = onLoad
   }, [onLoad])
+
+  useEffect(() => {
+    onPickRef.current = onPickLocation
+  }, [onPickLocation])
+
+  useEffect(() => {
+    pickingRef.current = picking
+    const map = mapRef.current
+    if (!map) return
+    if (!picking) {
+      map.getCanvas().style.cursor = ''
+      return
+    }
+
+    popupRef.current?.remove()
+    popupRef.current = null
+    map.getCanvas().style.cursor = 'crosshair'
+    const handleClick = (event: MapMouseEvent) => {
+      const point = { lng: event.lngLat.lng, lat: event.lngLat.lat }
+      if (!isWithinGeofence(point)) {
+        setPickError('Elegí un punto dentro de Gran Resistencia.')
+        return
+      }
+      setPickError(null)
+      onPickRef.current?.(point)
+    }
+    map.on('click', handleClick)
+    return () => {
+      map.off('click', handleClick)
+      map.getCanvas().style.cursor = ''
+    }
+  }, [picking])
 
   useEffect(() => {
     reportsRef.current = reports
@@ -138,6 +180,7 @@ export default function MapView({
         map.getCanvas().style.cursor = ''
       })
       map.on('click', REPORTS_POINTS_LAYER_ID, (event) => {
+        if (pickingRef.current) return
         const feature = event.features?.[0]
         if (!feature || feature.geometry.type !== 'Point') return
 
@@ -210,6 +253,29 @@ export default function MapView({
         role="region"
         aria-label="Mapa de reportes de Gran Resistencia"
       />
+      {picking ? (
+        <div className="absolute bottom-4 left-1/2 z-20 w-[min(24rem,calc(100%-2rem))] -translate-x-1/2 rounded-lg bg-white p-3 shadow-lg ring-1 ring-black/10 dark:bg-slate-900 dark:text-slate-100 dark:ring-white/15">
+          <p className="text-xs font-semibold">Elegí la ubicación del hecho</p>
+          <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-300">
+            Tocá el mapa. La ubicación se ajustará a la cuadra (~50 m) antes de guardarse.
+          </p>
+          {pickError ? (
+            <p className="mt-1 text-[11px] text-red-700 dark:text-red-300" role="alert">
+              {pickError}
+            </p>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => {
+              setPickError(null)
+              onCancelPick?.()
+            }}
+            className="mt-2 rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-800 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+          >
+            Cancelar
+          </button>
+        </div>
+      ) : null}
       <div className="pointer-events-none absolute right-3 top-24 z-10 flex flex-col items-end gap-2">
         <button
           type="button"

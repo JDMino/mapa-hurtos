@@ -147,7 +147,7 @@
 
 * [x] **F6.1 [AGENTE] Turnstile en modo prueba:** usar las claves de prueba que publica Cloudflare en su documentación (verificar los valores vigentes); cargarlas en `.env`. La verificación real se configura en F13.
 * [x] **F6.2 [AGENTE] `POST /api/reports`** con el flujo de `docs/02` §7: zod, `reporting_enabled`, Turnstile, hash y límite diario, geocerca, `occurred_on`, snap, insert.
-* [ ] **F6.3 [AGENTE] UI del reporte:** botón "Reportar" → elegir ubicación en el mapa (indicar que se ajustará a la cuadra) → formulario en hoja inferior con todos los campos cerrados → Turnstile → envío → confirmación.
+* [x] **F6.3 [AGENTE] UI del reporte:** botón "Reportar" → elegir ubicación en el mapa (indicar que se ajustará a la cuadra) → formulario en hoja inferior con todos los campos cerrados → Turnstile → envío → confirmación.
 * [ ] **F6.4 [AGENTE] Errores claros** en la UI: 429 (límite), 503 (pausado), 422 (fuera de zona), red.
 * [ ] **F6.5 [AGENTE] Aviso de duplicados:** si hay reportes parecidos cerca (≈100 m, últimas 24 h) sugerir confirmar en lugar de crear.
 * [ ] **F6.6 [AGENTE] Tests de API:** enums inválidos, fuera de zona, límite diario, pausa, que la ubicación guardada esté ajustada a la grilla.
