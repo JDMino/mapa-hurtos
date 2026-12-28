@@ -134,10 +134,10 @@
 
 ## F5 · Filtros
 
-* [ ] **F5.1 [AGENTE] Estado de filtros en la URL** (`dias`, `tipos`, `franja`, `violencia`, `vista`) con valores por defecto (30 días).
-* [ ] **F5.2 [AGENTE] UI mobile first:** período (24 h / semana / mes / año), tipos (chips), franja, modalidad, vista; panel colapsable y botón "restablecer".
-* [ ] **F5.3 [AGENTE] Tests** del mapeo filtros ↔ URL ↔ parámetros de API.
-* [ ] **F5.4 [AGENTE] Botón "copiar enlace"** de la vista actual.
+* [x] **F5.1 [AGENTE] Estado de filtros en la URL** (`dias`, `tipos`, `franja`, `violencia`, `vista`) con valores por defecto (30 días).
+* [x] **F5.2 [AGENTE] UI mobile first:** período (24 h / semana / mes / año), tipos (chips), franja, modalidad, vista; panel colapsable y botón "restablecer".
+* [x] **F5.3 [AGENTE] Tests** del mapeo filtros ↔ URL ↔ parámetros de API.
+* [x] **F5.4 [AGENTE] Botón "copiar enlace"** de la vista actual.
 
 **Hecho cuando:** abrir una URL con filtros reproduce exactamente la misma vista.
 

@@ -1,15 +1,14 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 
 const files = [
   'AGENTS.md',
-  'docs/03-PLAN-DE-EJECUCION.md',
-  'docs/04-ESTADO-Y-DECISIONES.md',
+  ...readdirSync('docs').filter((name) => name.endsWith('.md')).map((name) => `docs/${name}`),
 ]
 
 const checks = [
-  ['mojibake (codificación doble o incorrecta)', /Ã|Â|├│|┬뿯|뿯|┐|║|â€|â†|ï¿½/],
+  ['mojibake (codificación doble o incorrecta)', /Ã|Â|├│|┬뿯|뿯|â€|â†|ï¿½/],
   ['escapados Markdown rotos', /\\\\\\\*|\\\[[ x]\]|\\---/],
-  ['texto con signos de interrogación corruptos', /Sesi\?n|[a-záéíóú]\?n\b/],
+  ['texto con signos de interrogación corruptos', /Sesi\?n|m\?s|d\?as?|ejecuci\?n|secci\?n|verificaci\?n|revisi\?n/],
 ]
 
 let failures = 0

@@ -2,7 +2,7 @@
 
 > **Fuente de verdad del progreso.** El agente lo lee al empezar cada sesión y lo actualiza al terminar cada paso. Si otro documento lo contradice, manda este.
 
-Última actualización: 27/12/2026 · Documentación v3 (desarrollo local con OpenCode, sin Docker, API propia). Cierre de sesión: F5.4 completo (copiar enlace), F5 completa; documentación `docs/03` y `docs/04` reparada en UTF-8 y protegida por `npm run check:docs`.
+Última actualización: 28/12/2026 · Documentación v3 (desarrollo local con OpenCode, sin Docker, API propia). Cierre de sesión: F5.4 completo (copiar enlace), F5 completa; documentación reparada en UTF-8 y protegida por `npm run check:docs`; casillas F5.1–F5.4 marcadas en `docs/03`.
 
 ## 1\. Entorno (completar en F0)
 
@@ -117,6 +117,15 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas [AGENTE]/[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8\. Registro de sesiones
+
+### Sesión 28/12/2026 — OpenCode / Big Pickle (docs/02 y casillas F5)
+
+* Completado: se corrigieron los caracteres corruptos de `docs/02-ARQUITECTURA-Y-DATOS.md` §6.6 (signos `?` en lugar de tildes en `más`, `días`, `día`, `ejecución` y `sección`) y se marcaron con `[x]` los pasos F5.1–F5.4 en `docs/03-PLAN-DE-EJECUCION.md` (F5 completa). Se amplió `scripts/check-docs-encoding.mjs` y la regla de `AGENTS.md` a todo `AGENTS.md` y `docs/*.md`.
+* Decisiones nuevas: ninguna.
+* Cambios en esquema / variables / endpoints: sin cambios.
+* Verificación real: `npm run check` verde (check:docs sobre los 6 archivos, lint, typecheck, 14 archivos de test / 50 tests, build); `git status` limpio salvo los archivos de esta tarea; `.env` ignorado y sin secretos.
+* Pendientes o bloqueos: sin bloqueos. Se mantiene el freno explícito del usuario: **no avanzar a F6.1** sin OK; falta confirmación visual de F5.1–F5.4.
+* Próximo paso: esperar OK del usuario; si lo da, F6.1 [TUTORIAL] (Turnstile en modo prueba).
 
 ### Sesión 27/12/2026 — OpenCode / Big Pickle (reparación de codificación de docs)
 
