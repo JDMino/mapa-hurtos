@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import {
   CRIME_TYPES,
   CRIME_TYPE_LABELS,
@@ -29,7 +30,13 @@ import {
   reportErrorMessage,
   type CreateReportErrorCode,
 } from './createReportApi.ts'
+import { findNearDuplicates } from './duplicates.ts'
+import { fetchReports } from './reportsApi.ts'
 import { TurnstileWidget } from './TurnstileWidget.tsx'
+
+function labelFor<T extends string>(labels: Record<T, string>, value: string): string {
+  return Object.prototype.hasOwnProperty.call(labels, value) ? labels[value as T] : value
+}
 
 type FieldKey = keyof Omit<CreateReportInput, 'turnstileToken' | 'lat' | 'lng'>
 
@@ -124,6 +131,12 @@ export function ReportSheet({ point, onClose, onCreated }: ReportSheetProps) {
   } | null>(null)
   const [created, setCreated] = useState(false)
 
+  const recentQuery = useQuery({
+    queryKey: ['reports', { dias: 1, tipos: [] }],
+    queryFn: ({ signal }) => fetchReports({ dias: 1, tipos: [] }, signal),
+    staleTime: 60_000,
+  })
+  const duplicates = findNearDuplicates(recentQuery.data?.items ?? [], point, form.crime_type ?? '')
   const snapped = snapPoint(point)
   const complete = FIELDS.every((field) => Boolean(form[field.key])) && Boolean(token) && Boolean(sitekey)
 
@@ -199,6 +212,34 @@ export function ReportSheet({ point, onClose, onCreated }: ReportSheetProps) {
               Ubicación elegida: {snapped.lat.toFixed(4)}, {snapped.lng.toFixed(4)}. Se ajusta a la
               cuadra (~50 m) para proteger domicilios. Solo opciones predefinidas, sin texto libre.
             </p>
+
+            {duplicates.length > 0 ? (
+              <div
+                className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+                role="status"
+              >
+                <p className="font-semibold">Ya hay reportes parecidos muy cerca</p>
+                <p className="mt-0.5">
+                  En las últimas 24 h se registraron reportes del mismo tipo a menos de ~100 m. En
+                  vez de crear uno nuevo, conviene confirmar uno de los existentes en el mapa.
+                </p>
+                <ul className="mt-1.5 list-disc pl-4">
+                  {duplicates.slice(0, 3).map(({ report, distanceMeters: meters }) => (
+                    <li key={report.id}>
+                      {labelFor(CRIME_TYPE_LABELS, report.crime_type)} · {report.occurred_on} ·{' '}
+                      {labelFor(TIME_BAND_LABELS, report.time_band)} · a {Math.round(meters)} m
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="mt-2 font-semibold underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                >
+                  Volver al mapa para confirmar
+                </button>
+              </div>
+            ) : null}
 
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {FIELDS.map((field) => (
