@@ -8,10 +8,14 @@ import {
 } from './lib/middleware.ts'
 import { registerPublicRoutes } from './routes/public.ts'
 import type { SqlClient } from './lib/db.ts'
+import type { TurnstileVerifier } from './lib/turnstile.ts'
 
 export type AppOptions = {
   appOrigin?: string
   db?: SqlClient
+  hashPepper?: string
+  turnstileSecret?: string
+  verifyTurnstile?: TurnstileVerifier
 }
 
 export function createApp(options: AppOptions = {}) {
@@ -26,7 +30,12 @@ export function createApp(options: AppOptions = {}) {
 
   app.get('/api/health', (c) => c.json({ status: 'ok' }))
 
-  registerPublicRoutes(app, options.db)
+  registerPublicRoutes(app, {
+    db: options.db,
+    hashPepper: options.hashPepper,
+    turnstileSecret: options.turnstileSecret,
+    verifyTurnstile: options.verifyTurnstile,
+  })
 
   return app
 }
