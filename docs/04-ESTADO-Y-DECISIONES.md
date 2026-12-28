@@ -2,7 +2,7 @@
 
 > **Fuente de verdad del progreso.** El agente lo lee al empezar cada sesión y lo actualiza al terminar cada paso. Si otro documento lo contradice, manda este.
 
-Última actualización: 28/12/2026 · Documentación v3 (desarrollo local con OpenCode, sin Docker, API propia). Cierre de sesión: F5.4 completo (copiar enlace), F5 completa; documentación reparada en UTF-8 y protegida por `npm run check:docs`; casillas F5.1–F5.4 marcadas en `docs/03`.
+Última actualización: 28/12/2026 · Documentación v3 (desarrollo local con OpenCode, sin Docker, API propia). Cierre de sesión: F5 completa (F5.1–F5.4 marcados en `docs/03`); documentación UTF-8 limpia y protegida por `npm run check:docs`; verificación verde y remoto actualizado.
 
 ## 1\. Entorno (completar en F0)
 
@@ -117,6 +117,16 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas [AGENTE]/[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8\. Registro de sesiones
+
+### Cierre de sesión 28/12/2026 — OpenCode / Big Pickle
+
+* Pasos hechos: reparación UTF-8 de `docs/03-PLAN-DE-EJECUCION.md`, `docs/04-ESTADO-Y-DECISIONES.md` y §6.6 de `docs/02-ARQUITECTURA-Y-DATOS.md`; casillas F5.1–F5.4 marcadas en `docs/03` (F5 completa); guarda `scripts/check-docs-encoding.mjs` integrada en `npm run check`, `.gitattributes` y regla en `AGENTS.md`. Commits: `603b465`, `73824ee`.
+* Decisiones nuevas: ninguna (se mantienen D-024 y D-025 y el resto de `§4`).
+* Cambios en esquema / variables / endpoints: sin cambios.
+* Pendientes: F6–F15; confirmación visual del usuario de F5.1–F5.4. **F6.1 frenado por pedido explícito del usuario** (no avanzar sin OK).
+* Bloqueos: ninguno.
+* Próximo paso: esperar OK del usuario; si lo da, F6.1 [TUTORIAL] (Turnstile en modo prueba: obtener claves de prueba de Cloudflare y cargarlas en `.env`).
+* Verificación del cierre: `npm run check` verde (check:docs sobre 6 archivos, lint, typecheck, 14 archivos de test / 50 tests, build); `git status` limpio; `.env` ignorado y sin secretos en archivos rastreados ni commits.
 
 ### Sesión 28/12/2026 — OpenCode / Big Pickle (docs/02 y casillas F5)
 
