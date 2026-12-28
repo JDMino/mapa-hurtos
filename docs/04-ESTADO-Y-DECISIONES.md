@@ -2,7 +2,7 @@
 
 > **Fuente de verdad del progreso.** El agente lo lee al empezar cada sesión y lo actualiza al terminar cada paso. Si otro documento lo contradice, manda este.
 
-Última actualización: 28/12/2026 · Documentación v3 (desarrollo local con OpenCode, sin Docker, API propia). F5 completa y confirmada visualmente; F6.1–F6.6 completos (F6 cerrada: alta ciudadana, errores claros, duplicados y tests de API con DB real). Verificación verde y remoto actualizado.
+Última actualización: 28/12/2026 · Documentación v3 (desarrollo local con OpenCode, sin Docker, API propia). F5 completa y confirmada visualmente; F6.1–F6.6 completos (F6 cerrada: alta ciudadana, errores claros, duplicados y tests de API con DB real). Cierre de sesión con verificación verde y remoto actualizado.
 
 ## 1\. Entorno (completar en F0)
 
@@ -27,6 +27,7 @@
 
 * **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentación v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001–0005, seed, tests DB, purge), F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catálogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API), F4 completo (`MapView` en MapLibre, geocerca ajustada, hook `useReports(filters)`, calor/puntos con popup, selector de vista, leyenda/aviso, estados/banner y botón "mi ubicación"), F5 completo (F5.1–F5.4: filtros y vista en la URL, UI mobile first, tests de mapeo y botón "copiar enlace"), F6.1 completo (claves de prueba de Turnstile cargadas en `.env` por el usuario), F6.2 completo (`POST /api/reports` con flujo completo de `docs/02` §7 y tests) y F6.3 completo (UI del reporte: selección de ubicación, hoja inferior con catálogos, widget Turnstile y confirmación, validada visualmente por el usuario), y F6.4 completo (mensajes claros y recuperación ante 429, 503, 422 y fallos de red, validado visualmente), y F6.5 completo (aviso de reportes parecidos a ≤ 100 m en las últimas 24 h con sugerencia de confirmar los existentes, validado visualmente), y F6.6 completo (tests de API con DB falsa y tests de integración contra `mapa_hurtos_test`).
 * **En curso:** —
+* **Decisiones nuevas en esta sesión:** ninguna (vigentes D-001–D-029 y D-033; D-030–D-032 pendientes para F12/F13).
 * **Pendientes:** F7–F15. Validaciones visuales de F4.1–F4.8, F5.1–F5.4 y F6.3–F6.5 confirmadas por el usuario.
 * **Próximo paso:** F7.1 [AGENTE] (votación / confirmación de reportes), previo OK del usuario.
 * **Bloqueos:** ninguno
@@ -39,7 +40,7 @@
 * [x] **F3** API base (F3.1–F3.5) — completa
 * [x] **F4** Mapa (F4.1–F4.8) — completa
 * [x] **F5** Filtros (F5.1–F5.4) — completa
-* [ ] **F6** Reporte ciudadano (F6.1–F6.6)
+* [x] **F6** Reporte ciudadano (F6.1–F6.6) — completa
 * [ ] **F7** Votos y bajas (F7.1–F7.4)
 * [ ] **F8** Panel de administración (F8.1–F8.17)
 * [ ] **F9** Contenido, legal y marca (F9.1–F9.5)
@@ -117,6 +118,13 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas [AGENTE]/[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8\. Registro de sesiones
+
+### Sesión 28/12/2026 — OpenCode / Big Pickle (cierre)
+
+* Pasos hechos: F6.6 y cierre de F6 (F6.1–F6.6), con validaciones visuales de F4, F5 y F6.3–F6.5 confirmadas por el usuario.
+* Decisiones nuevas: ninguna; sin cambios de esquema, variables ni endpoints en el cierre (los de F6.2–F6.5 ya están registrados arriba).
+* Verificación real: `npm run check` verde (check:docs, lint, typecheck, 18 archivos / 95 tests, build); `git status` limpio y sin `.env` ni secretos en los commits; `git push origin main` sincroniza `origin/main` con `HEAD`.
+* Pendientes o bloqueos: F7–F15 pendientes; sin bloqueos. Próximo paso: F7.1 [AGENTE] (votación / confirmación de reportes), previo OK del usuario.
 
 ### Sesión 28/12/2026 — OpenCode / Big Pickle (F6.6)
 
