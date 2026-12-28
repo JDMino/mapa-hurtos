@@ -2,7 +2,7 @@
 
 > **Fuente de verdad del progreso.** El agente lo lee al empezar cada sesión y lo actualiza al terminar cada paso. Si otro documento lo contradice, manda este.
 
-Última actualización: 28/12/2026 · Documentación v3 (desarrollo local con OpenCode, sin Docker, API propia). Cierre de sesión: F5 completa (F5.1–F5.4 marcados en `docs/03`); documentación UTF-8 limpia y protegida por `npm run check:docs`; verificación verde y remoto actualizado.
+Última actualización: 28/12/2026 · Documentación v3 (desarrollo local con OpenCode, sin Docker, API propia). F5 completa y confirmada visualmente por el usuario; verificación verde y remoto actualizado. Se entrega el tutorial de F6.1 (claves de prueba de Turnstile en `.env`) y se espera la respuesta del usuario.
 
 ## 1\. Entorno (completar en F0)
 
@@ -27,8 +27,8 @@
 
 * **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentación v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001–0005, seed, tests DB, purge), F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catálogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API), F4 completo (`MapView` en MapLibre, geocerca ajustada, hook `useReports(filters)`, calor/puntos con popup, selector de vista, leyenda/aviso, estados/banner y botón "mi ubicación"), F5.1 completo (estado de filtros y vista en la URL), F5.2 completo (UI mobile first de filtros con panel colapsable y restablecer), F5.3 completo (tests del mapeo filtros ↔ URL ↔ parámetros de API) y F5.4 completo (botón "copiar enlace" de la vista actual).
 * **En curso:** —
-* **Pendientes:** F6–F15. Validaciones visuales de F4.1–F4.8 confirmadas por el usuario (geocerca, calor, puntos/popup, selector/leyenda/aviso, overlay mobile, estados/banner y mi ubicación); falta confirmación visual de F5.1–F5.4.
-* **Próximo paso:** F6.1 [TUTORIAL] (Turnstile en modo prueba: obtener claves de prueba de Cloudflare y cargarlas en `.env`), previo OK del usuario.
+* **Pendientes:** F6–F15. Validaciones visuales de F4.1–F4.8 y F5.1–F5.4 confirmadas por el usuario (geocerca, calor, puntos/popup, selector/leyenda/aviso, overlay mobile, estados/banner, mi ubicación, filtros en la URL, panel de filtros y copiar enlace).
+* **Próximo paso:** F6.1 [TUTORIAL] entregado en el chat (cargar en `.env` las claves de prueba de Cloudflare Turnstile verificadas en la documentación oficial); se espera el OK del usuario antes de pasar a F6.2.
 * **Bloqueos:** ninguno
 
 ## 3\. Avance por fase
@@ -117,6 +117,15 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas [AGENTE]/[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8\. Registro de sesiones
+
+### Sesión 28/12/2026 — OpenCode / Big Pickle (confirmación F5 y tutorial F6.1)
+
+* El usuario confirmó visualmente F5.1–F5.4 (todo OK) y pidió avanzar con `/siguiente`. F5 queda validada sin observaciones.
+* Se verificaron los valores vigentes de las claves de prueba de Cloudflare Turnstile en la documentación oficial (`developers.cloudflare.com/turnstile/troubleshooting/testing/`, actualizada 05/11/2026): sitekey visible que siempre pasa `1x00000000000000000000AA` y secreto que siempre valida `1x0000000000000000000000000000000AA`. Se entregan como TUTORIAL para que el usuario las cargue en su `.env` (según docs/04; manda sobre el `[AGENTE]` de docs/03).
+* Nota técnica para F6.2: la validación con el secreto de prueba devuelve `hostname: "example.com"`, por eso en local no se debe comparar el hostname contra `APP_ORIGIN`.
+* Decisiones nuevas: ninguna. Cambios en esquema / variables / endpoints: sin cambios de código; quedan documentadas las dos variables de `.env` ya previstas en `docs/02` §5 y `.env.example`.
+* Verificación: no se ejecutó `npm run check` en esta sesión (solo cambio de documentación; se ejecutará al terminar F6.2).
+* Próximo paso: esperar el "listo" del usuario tras el tutorial de F6.1; luego F6.2 (`POST /api/reports`).
 
 ### Cierre de sesión 28/12/2026 — OpenCode / Big Pickle
 
