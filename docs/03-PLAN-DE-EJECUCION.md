@@ -150,7 +150,7 @@
 * [x] **F6.3 [AGENTE] UI del reporte:** botón "Reportar" → elegir ubicación en el mapa (indicar que se ajustará a la cuadra) → formulario en hoja inferior con todos los campos cerrados → Turnstile → envío → confirmación.
 * [x] **F6.4 [AGENTE] Errores claros** en la UI: 429 (límite), 503 (pausado), 422 (fuera de zona), red.
 * [x] **F6.5 [AGENTE] Aviso de duplicados:** si hay reportes parecidos cerca (≈100 m, últimas 24 h) sugerir confirmar en lugar de crear.
-* [ ] **F6.6 [AGENTE] Tests de API:** enums inválidos, fuera de zona, límite diario, pausa, que la ubicación guardada esté ajustada a la grilla.
+* [x] **F6.6 [AGENTE] Tests de API:** enums inválidos, fuera de zona, límite diario, pausa, que la ubicación guardada esté ajustada a la grilla.
 
 **Hecho cuando:** se crea un reporte desde la interfaz y aparece en el mapa con ubicación ajustada.
 

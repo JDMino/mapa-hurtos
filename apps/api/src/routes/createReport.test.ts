@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { GRAN_RESISTENCIA_BBOX } from '@mapa/shared'
 import { createApp } from '../app.ts'
 import { dailyIpHash, todayAr } from '../lib/hash.ts'
 import { createTurnstileVerifier } from '../lib/turnstile.ts'
@@ -75,10 +76,14 @@ function makeApp(dbOptions: FakeDbOptions = {}, verifyTurnstile = async () => tr
   })
 }
 
-function postReport(app: ReturnType<typeof createApp>, body: unknown = validBody) {
+function postReport(app: ReturnType<typeof createApp>, body: unknown = validBody, ip?: string) {
   return app.request('/api/reports', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', origin },
+    headers: {
+      'content-type': 'application/json',
+      origin,
+      ...(ip ? { 'x-forwarded-for': ip } : {}),
+    },
     body: JSON.stringify(body),
   })
 }
@@ -161,6 +166,87 @@ describe('POST /api/reports', () => {
     const res = await postReport(app, { ...validBody, occurred_when: 'hace_una_semana' })
     expect(res.status).toBe(422)
     expect(await res.json()).toEqual({ error: 'invalid_date' })
+  })
+
+  it.each([
+    ['crime_type', 'delito_inexistente'],
+    ['stolen_item', 'objeto_inexistente'],
+    ['modus', 'modo_inexistente'],
+    ['place_type', 'lugar_inexistente'],
+    ['offenders', '99'],
+    ['violence', 'violencia_inexistente'],
+    ['occurred_when', 'hace_dos_anios'],
+    ['time_band', 'madrugada'],
+    ['denounced', 'quizas'],
+    ['turnstileToken', ''],
+  ] as const)('rechaza el campo %s con valor inválido', async (field, value) => {
+    const queries: string[] = []
+    const app = makeApp({ queries })
+    const res = await postReport(app, { ...validBody, [field]: value })
+    expect(res.status).toBe(400)
+    expect(await res.json()).toEqual({ error: 'invalid_body' })
+    expect(queries).toEqual([])
+  })
+
+  it.each([
+    ['lat', GRAN_RESISTENCIA_BBOX.minLat - 0.001],
+    ['lat', GRAN_RESISTENCIA_BBOX.maxLat + 0.001],
+    ['lng', GRAN_RESISTENCIA_BBOX.minLng - 0.001],
+    ['lng', GRAN_RESISTENCIA_BBOX.maxLng + 0.001],
+  ] as const)('rechaza %s fuera de la geocerca con 422', async (field, value) => {
+    const queries: string[] = []
+    const app = makeApp({ queries })
+    const res = await postReport(app, { ...validBody, [field]: value })
+    expect(res.status).toBe(422)
+    expect(await res.json()).toEqual({ error: 'outside_geofence' })
+    expect(queries.some((q) => q.includes('insert into reports'))).toBe(false)
+  })
+
+  it.each([
+    [-27.46062, -58.98394, -27.4605, -58.984],
+    [-27.46013, -58.98437, -27.4600, -58.9845],
+    [GRAN_RESISTENCIA_BBOX.minLat, GRAN_RESISTENCIA_BBOX.minLng, -27.545, -59.08],
+  ])('ajusta la ubicación (%s, %s) a la grilla de 0,0005°', async (lat, lng, snapLat, snapLng) => {
+    const lastValues: { args: unknown[] } = { args: [] }
+    const app = makeApp({ lastValues })
+    const res = await postReport(app, { ...validBody, lat, lng })
+    expect(res.status).toBe(201)
+    expect(lastValues.args[0]).toBe(snapLng)
+    expect(lastValues.args[1]).toBe(snapLat)
+  })
+
+  it('permite reportar por debajo del límite y guarda un hash diario de 64 hex sin IP', async () => {
+    const lastValues: { args: unknown[] } = { args: [] }
+    const app = makeApp({ lastValues, count: 4 })
+    const res = await postReport(app, {
+      ...validBody,
+      lat: GRAN_RESISTENCIA_BBOX.maxLat,
+      lng: GRAN_RESISTENCIA_BBOX.maxLng,
+    }, '127.0.0.1')
+
+    expect(res.status).toBe(201)
+    expect(await res.json()).toEqual({ id: reportId })
+    const hash = lastValues.args[11]
+    expect(hash).toMatch(/^[0-9a-f]{64}$/)
+    expect(hash).toBe(dailyIpHash(pepper, '127.0.0.1', todayAr()))
+    expect(hash).not.toBe(dailyIpHash(pepper, '127.0.0.1', minusDays(todayAr(), 1)))
+  })
+
+  it('devuelve 503 si no existe la fila de app_settings', async () => {
+    const app = makeApp({ settings: null })
+    const res = await postReport(app)
+    expect(res.status).toBe(503)
+    expect(await res.json()).toEqual({ error: 'reporting_paused' })
+  })
+
+  it('rechaza JSON malformado con 400', async () => {
+    const res = await createApp({ appOrigin: origin }).request('/api/reports', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin },
+      body: '{',
+    })
+    expect(res.status).toBe(400)
+    expect(await res.json()).toEqual({ error: 'invalid_json' })
   })
 
   it('createTurnstileVerifier valida la respuesta de Cloudflare y falla cerrado', async () => {
