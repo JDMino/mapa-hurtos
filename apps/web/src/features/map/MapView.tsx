@@ -11,6 +11,8 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&ur
 import type { FeatureCollection, Polygon } from 'geojson'
 import { GRAN_RESISTENCIA_BBOX, GRAN_RESISTENCIA_CENTER, isWithinGeofence, type LngLat } from '@mapa/shared'
 import type { PublicReport } from '../reports/reportsApi.ts'
+import { readLocalVote } from '../votes/voteApi.ts'
+import { attachVoteActions, type VoteActionsHandle } from '../votes/popupVoteActions.ts'
 import { REPORTS_POINTS_LAYER_ID } from './pointLayer.ts'
 import { formatReportPopupHtml, popupFieldsFromProperties } from './popupContent.ts'
 import { applyReportsLayerVisibility, ensureReportsLayers } from './reportsLayers.ts'
@@ -22,8 +24,10 @@ type MapViewProps = {
   reports?: PublicReport[]
   mode?: MapViewMode
   picking?: boolean
+  votingEnabled?: boolean
   onPickLocation?: (point: LngLat) => void
   onCancelPick?: () => void
+  onVoted?: () => void
   onLoad?: (map: MapLibreMap) => void
 }
 
@@ -62,16 +66,21 @@ export default function MapView({
   reports = [],
   mode = DEFAULT_MAP_VIEW_MODE,
   picking = false,
+  votingEnabled = false,
   onPickLocation,
   onCancelPick,
+  onVoted,
   onLoad,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const popupRef = useRef<Popup | null>(null)
+  const voteActionsRef = useRef<VoteActionsHandle | null>(null)
   const onLoadRef = useRef(onLoad)
   const onPickRef = useRef(onPickLocation)
+  const onVotedRef = useRef(onVoted)
   const pickingRef = useRef(picking)
+  const votingEnabledRef = useRef(votingEnabled)
   const reportsRef = useRef(reports)
   const modeRef = useRef(mode)
   const [locateError, setLocateError] = useState<string | null>(null)
@@ -87,6 +96,14 @@ export default function MapView({
   }, [onPickLocation])
 
   useEffect(() => {
+    onVotedRef.current = onVoted
+  }, [onVoted])
+
+  useEffect(() => {
+    votingEnabledRef.current = votingEnabled
+  }, [votingEnabled])
+
+  useEffect(() => {
     pickingRef.current = picking
     const map = mapRef.current
     if (!map) return
@@ -95,6 +112,8 @@ export default function MapView({
       return
     }
 
+    voteActionsRef.current?.dispose()
+    voteActionsRef.current = null
     popupRef.current?.remove()
     popupRef.current = null
     map.getCanvas().style.cursor = 'crosshair'
@@ -184,22 +203,42 @@ export default function MapView({
         const feature = event.features?.[0]
         if (!feature || feature.geometry.type !== 'Point') return
 
+        const properties = (feature.properties ?? {}) as Record<string, unknown>
+        const reportId = String(properties.id ?? '')
         const coordinates = feature.geometry.coordinates.slice() as [number, number]
-        const html = formatReportPopupHtml(
-          popupFieldsFromProperties((feature.properties ?? {}) as Record<string, unknown>),
-        )
+        const html = formatReportPopupHtml(popupFieldsFromProperties(properties), {
+          votingEnabled: votingEnabledRef.current,
+          localVote: reportId ? readLocalVote(reportId) : null,
+        })
 
+        voteActionsRef.current?.dispose()
+        voteActionsRef.current = null
         popupRef.current?.remove()
-        popupRef.current = new Popup({ closeButton: true, maxWidth: '280px' })
+        const popup = new Popup({ closeButton: true, maxWidth: '320px' })
           .setLngLat(coordinates)
           .setHTML(html)
           .addTo(map)
+        popupRef.current = popup
+        popup.on('close', () => {
+          voteActionsRef.current?.dispose()
+          voteActionsRef.current = null
+        })
+        if (reportId && votingEnabledRef.current) {
+          voteActionsRef.current = attachVoteActions({
+            root: popup.getElement(),
+            reportId,
+            sitekey: import.meta.env.VITE_TURNSTILE_SITEKEY,
+            onVoted: () => onVotedRef.current?.(),
+          })
+        }
       })
 
       onLoadRef.current?.(map)
     })
 
     return () => {
+      voteActionsRef.current?.dispose()
+      voteActionsRef.current = null
       popupRef.current?.remove()
       popupRef.current = null
       mapRef.current = null

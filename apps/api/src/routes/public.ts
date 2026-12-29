@@ -49,7 +49,7 @@ function dateMinusDays(isoDate: string, days: number): string {
   return date.toISOString().slice(0, 10)
 }
 
-function clientIp(c: Context): string | undefined {
+export function clientIp(c: Context): string | undefined {
   const forwarded = c.req.header('x-forwarded-for')?.split(',')[0]?.trim()
   if (forwarded) return forwarded
   const incoming = (c.env as { incoming?: { socket?: { remoteAddress?: string } } } | undefined)

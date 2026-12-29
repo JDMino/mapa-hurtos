@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-type TurnstileInstance = {
+export type TurnstileInstance = {
   render: (
     container: HTMLElement,
     options: {
@@ -24,7 +24,7 @@ declare global {
 const SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
 let scriptPromise: Promise<void> | null = null
 
-function loadTurnstileScript(): Promise<void> {
+export function loadTurnstileScript(): Promise<void> {
   if (typeof window === 'undefined') return Promise.reject(new Error('Sin navegador'))
   if (window.turnstile) return Promise.resolve()
   if (!scriptPromise) {

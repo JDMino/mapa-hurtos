@@ -1,4 +1,12 @@
-import { CRIME_TYPE_LABELS, TIME_BAND_LABELS, VIOLENCE_LEVEL_LABELS, type CrimeType, type TimeBand, type ViolenceLevel } from '@mapa/shared'
+import {
+  CRIME_TYPE_LABELS,
+  TIME_BAND_LABELS,
+  VIOLENCE_LEVEL_LABELS,
+  type CrimeType,
+  type TimeBand,
+  type ViolenceLevel,
+  type VoteKind,
+} from '@mapa/shared'
 import type { PublicReport } from '../reports/reportsApi.ts'
 
 type PopupFields = Pick<
@@ -44,7 +52,31 @@ function safeHttpUrl(value: string | null): string | null {
   }
 }
 
-export function formatReportPopupHtml(report: PopupFields): string {
+export type PopupVoteState = {
+  votingEnabled: boolean
+  localVote?: VoteKind | null
+}
+
+export function formatVoteSectionHtml(state: PopupVoteState): string {
+  if (!state.votingEnabled) return ''
+  if (state.localVote) {
+    return '<p style="margin:6px 0 0;color:#555;font-size:11px">Ya registraste tu voto en este dispositivo.</p>'
+  }
+
+  return `
+    <div data-vote-actions style="margin-top:8px;border-top:1px solid #ddd;padding-top:6px">
+      <p data-vote-question style="margin:0 0 6px;font-size:11px;font-weight:600">¿Confirmás este reporte o lo marcás como falso?</p>
+      <div style="display:flex;gap:6px">
+        <button type="button" data-vote-kind="confirm" style="flex:1;padding:4px 8px;font:11px system-ui,sans-serif;cursor:pointer;border:1px solid #94a3b8;border-radius:4px;background:#f8fafc;color:#0f172a">Confirmar</button>
+        <button type="button" data-vote-kind="flag" style="flex:1;padding:4px 8px;font:11px system-ui,sans-serif;cursor:pointer;border:1px solid #94a3b8;border-radius:4px;background:#f8fafc;color:#0f172a">Marcar</button>
+      </div>
+      <div data-vote-captcha hidden style="margin-top:6px"></div>
+      <p data-vote-feedback role="status" aria-live="polite" hidden style="margin:6px 0 0;font-size:11px"></p>
+    </div>
+  `.trim()
+}
+
+export function formatReportPopupHtml(report: PopupFields, voteState?: PopupVoteState): string {
   const sourceUrl = safeHttpUrl(report.source_url)
   const sourceLine =
     report.source === 'press' && sourceUrl
@@ -60,6 +92,7 @@ export function formatReportPopupHtml(report: PopupFields): string {
       <p style="margin:0">Confirmaciones: ${report.confirmations}</p>
       <p style="margin:4px 0 0;color:#555">Reporte ciudadano no verificado</p>
       ${sourceLine}
+      ${voteState ? formatVoteSectionHtml(voteState) : ''}
     </div>
   `.trim()
 }

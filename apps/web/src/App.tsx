@@ -46,8 +46,10 @@ export default function App() {
         reports={reports}
         mode={viewState.vista}
         picking={isPicking}
+        votingEnabled={settingsQuery.data?.voting_enabled ?? false}
         onPickLocation={handlePickLocation}
         onCancelPick={() => setIsPicking(false)}
+        onVoted={() => void queryClient.invalidateQueries({ queryKey: ['reports'] })}
       />
       <MapOverlay
         viewState={viewState}

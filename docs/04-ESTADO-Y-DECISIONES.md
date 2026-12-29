@@ -2,7 +2,7 @@
 
 > **Fuente de verdad del progreso.** El agente lo lee al empezar cada sesión y lo actualiza al terminar cada paso. Si otro documento lo contradice, manda este.
 
-Última actualización: 28/12/2026 · Documentación v3 (desarrollo local con OpenCode, sin Docker, API propia). F5 completa y confirmada visualmente; F6.1–F6.6 completos (F6 cerrada: alta ciudadana, errores claros, duplicados y tests de API con DB real). Cierre de sesión con verificación verde y remoto actualizado.
+Última actualización: 29/12/2026 · Documentación v3 (desarrollo local con OpenCode, sin Docker, API propia). F6 cerrada y confirmada visualmente; F7.1 completo (`POST /api/reports/:id/vote` + botones Confirmar/Marcar con Turnstile y recuerdo local UX). Verificación verde.
 
 ## 1\. Entorno (completar en F0)
 
@@ -25,11 +25,11 @@
 
 ## 2\. Resumen del estado
 
-* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentación v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001–0005, seed, tests DB, purge), F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catálogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API), F4 completo (`MapView` en MapLibre, geocerca ajustada, hook `useReports(filters)`, calor/puntos con popup, selector de vista, leyenda/aviso, estados/banner y botón "mi ubicación"), F5 completo (F5.1–F5.4: filtros y vista en la URL, UI mobile first, tests de mapeo y botón "copiar enlace"), F6.1 completo (claves de prueba de Turnstile cargadas en `.env` por el usuario), F6.2 completo (`POST /api/reports` con flujo completo de `docs/02` §7 y tests) y F6.3 completo (UI del reporte: selección de ubicación, hoja inferior con catálogos, widget Turnstile y confirmación, validada visualmente por el usuario), y F6.4 completo (mensajes claros y recuperación ante 429, 503, 422 y fallos de red, validado visualmente), y F6.5 completo (aviso de reportes parecidos a ≤ 100 m en las últimas 24 h con sugerencia de confirmar los existentes, validado visualmente), y F6.6 completo (tests de API con DB falsa y tests de integración contra `mapa_hurtos_test`).
+* **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentación v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001–0005, seed, tests DB, purge), F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catálogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API), F4 completo (`MapView` en MapLibre, geocerca ajustada, hook `useReports(filters)`, calor/puntos con popup, selector de vista, leyenda/aviso, estados/banner y botón "mi ubicación"), F5 completo (F5.1–F5.4: filtros y vista en la URL, UI mobile first, tests de mapeo y botón "copiar enlace"), F6.1 completo (claves de prueba de Turnstile cargadas en `.env` por el usuario), F6.2 completo (`POST /api/reports` con flujo completo de `docs/02` §7 y tests) y F6.3 completo (UI del reporte: selección de ubicación, hoja inferior con catálogos, widget Turnstile y confirmación, validada visualmente por el usuario), y F6.4 completo (mensajes claros y recuperación ante 429, 503, 422 y fallos de red, validado visualmente), y F6.5 completo (aviso de reportes parecidos a ≤ 100 m en las últimas 24 h con sugerencia de confirmar los existentes, validado visualmente), y F6.6 completo (tests de API con DB falsa y tests de integración contra `mapa_hurtos_test`), y F7.1 completo (`POST /api/reports/:id/vote` con `voting_enabled`, hash diario de IP, límite diario y unicidad por reporte+huella; botones Confirmar/Marcar en el popup con Turnstile y recuerdo local UX).
 * **En curso:** —
 * **Decisiones nuevas en esta sesión:** ninguna (vigentes D-001–D-029 y D-033; D-030–D-032 pendientes para F12/F13).
-* **Pendientes:** F7–F15. Validaciones visuales de F4.1–F4.8, F5.1–F5.4 y F6.3–F6.5 confirmadas por el usuario.
-* **Próximo paso:** F7.1 [AGENTE] (votación / confirmación de reportes), previo OK del usuario.
+* **Pendientes:** F7.2–F7.4 y F8–F15. Validaciones visuales de F4.1–F4.8, F5.1–F5.4 y F6.3–F6.5 confirmadas por el usuario.
+* **Próximo paso:** F7.2 [AGENTE] (verificar conteos, pesos del heatmap y paso a `pending` al alcanzar el umbral, con tests), previo OK del usuario.
 * **Bloqueos:** ninguno
 
 ## 3\. Avance por fase
@@ -41,7 +41,7 @@
 * [x] **F4** Mapa (F4.1–F4.8) — completa
 * [x] **F5** Filtros (F5.1–F5.4) — completa
 * [x] **F6** Reporte ciudadano (F6.1–F6.6) — completa
-* [ ] **F7** Votos y bajas (F7.1–F7.4)
+* [ ] **F7** Votos y bajas (F7.1–F7.4) — en curso (F7.1 listo)
 * [ ] **F8** Panel de administración (F8.1–F8.17)
 * [ ] **F9** Contenido, legal y marca (F9.1–F9.5)
 * [ ] **F10** PWA, accesibilidad, rendimiento (F10.1–F10.4)
@@ -51,7 +51,7 @@
 * [ ] **F14** Siembra y lanzamiento (F14.1–F14.6)
 * [ ] **F15** Portfolio (F15.1–F15.4)
 
-Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.7, F1.8, F1.9, F1.10, F2.1, F2.2, F2.3, F2.4, F2.5, F2.6, F2.7, F3.1, F3.2, F3.3, F3.4, F3.5, F4.1, F4.2, F4.3, F4.4, F4.5, F4.6, F4.7, F4.8, F5.1, F5.2, F5.3, F5.4, F6.1, F6.2, F6.3, F6.4, F6.5, F6.6
+Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no aplican), F1.1, F1.2, F1.3, F1.4, F1.5, F1.6, F1.7, F1.8, F1.9, F1.10, F2.1, F2.2, F2.3, F2.4, F2.5, F2.6, F2.7, F3.1, F3.2, F3.3, F3.4, F3.5, F4.1, F4.2, F4.3, F4.4, F4.5, F4.6, F4.7, F4.8, F5.1, F5.2, F5.3, F5.4, F6.1, F6.2, F6.3, F6.4, F6.5, F6.6, F7.1
 
 ## 4\. Registro de decisiones
 
@@ -118,6 +118,14 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas [AGENTE]/[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8\. Registro de sesiones
+
+### Sesión 29/12/2026 — OpenCode / Big Pickle (F7.1)
+
+* Completado: F7.1 [AGENTE]. API nueva `POST /api/reports/:id/vote` en `apps/api/src/routes/votes.ts` (registrada en `app.ts`, reutiliza `clientIp` exportado de `public.ts`): zod de UUID + `voteSchema` → `voting_enabled` (503 `voting_paused`) → Turnstile (403 `captcha_failed`) → hash diario de IP con `HASH_PEPPER` y límite `max_votes_per_day` (429 `rate_limited`) → reporte `visible` (404 `report_not_found`) → insert en `report_votes` con `on conflict (report_id, voter_hash) do nothing` (409 `already_voted` si ya votó) → `201 { ok: true }`. El trigger `apply_vote` actualiza contadores y estado.
+* Frontend: `apps/web/src/features/votes/voteApi.ts` (cliente, mensajes claros y recuerdo local `mapa:vote:<id>` solo UX), `popupVoteActions.ts` (widget Turnstile bajo demanda al pulsar Confirmar/Marcar en el popup, feedback y limpieza al cerrar), `popupContent.ts` (sección de votos condicionada a `votingEnabled` y voto local), `MapView.tsx` y `App.tsx` conectados a `voting_enabled` e invalidación de `['reports']` tras votar. Se exportó `loadTurnstileScript` desde `TurnstileWidget.tsx`.
+* Decisiones nuevas: ninguna; códigos de error del endpoint registrados para el front. Cambios en esquema / variables / endpoints: endpoint nuevo `POST /api/reports/:id/vote`; sin cambios de esquema ni variables.
+* Verificación real: `npm run check` verde (check:docs, lint, typecheck, 22 archivos / 126 tests, build). Tests nuevos: `apps/api/src/routes/vote.test.ts` (11 casos con DB falsa), `tests/vote.db.test.ts` (5 casos contra `mapa_hurtos_test` confirmando hash sin IP, conteo por trigger, duplicado 409, pausa 503, límite 429 y no visible 404), `voteApi.test.ts` (8) y `popupVoteActions.test.ts` (3), más 2 tests nuevos en `popupContent.test.ts`.
+* Pendientes o bloqueos: falta confirmación visual del popup con botones Confirmar/Marcar y Turnstile. Próximo paso: F7.2 [AGENTE] (conteos, pesos del heatmap y paso a `pending`), previo OK del usuario.
 
 ### Sesión 28/12/2026 — OpenCode / Big Pickle (cierre)
 
