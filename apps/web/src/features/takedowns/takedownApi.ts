@@ -26,7 +26,7 @@ export function takedownErrorMessage(code: TakedownErrorCode): string {
     case 'rate_limited':
       return 'Llegaste al límite diario de solicitudes. Probá de nuevo mañana.'
     case 'report_not_found':
-      return 'Este reporte ya no está disponible. Podés enviar una solicitud general.'
+      return 'Este reporte ya no está disponible.'
     case 'captcha_failed':
       return 'No se pudo verificar la seguridad de la solicitud. Probá de nuevo en unos segundos.'
     case 'network_error':

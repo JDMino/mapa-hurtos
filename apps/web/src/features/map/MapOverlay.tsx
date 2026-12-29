@@ -8,7 +8,6 @@ type MapOverlayProps = {
   viewState: ViewState
   onViewStateChange: (patch: Partial<ViewState>) => void
   onReportButtonClick: () => void
-  onTakedownClick: () => void
   reportingEnabled?: boolean
   settingsLoading?: boolean
   isPicking?: boolean
@@ -29,7 +28,6 @@ export function MapOverlay({
   viewState,
   onViewStateChange,
   onReportButtonClick,
-  onTakedownClick,
   reportingEnabled = false,
   settingsLoading = false,
   isPicking = false,
@@ -92,61 +90,50 @@ export function MapOverlay({
   return (
     <div className="pointer-events-none absolute left-0 right-14 top-0 z-10 flex flex-col gap-2 p-3 sm:right-0 sm:items-start">
       <div className="pointer-events-auto max-h-[calc(100svh-1.5rem)] w-full max-w-sm overflow-y-auto rounded-lg bg-white/95 p-2.5 shadow-md ring-1 ring-black/10 backdrop-blur dark:bg-slate-900/95 dark:text-slate-100 dark:ring-white/10 sm:p-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p
-              className="text-[11px] font-medium text-amber-800 dark:text-amber-300 sm:text-xs"
-              role="status"
-            >
-              Reportes ciudadanos no verificados. Las ubicaciones son aproximadas.
-            </p>
-            {bannerText ? (
-              <p className="mt-1 text-[11px] text-sky-800 dark:text-sky-300 sm:text-xs">
-                {bannerText}
-              </p>
-            ) : null}
-          </div>
-          <div className="flex shrink-0 flex-wrap justify-end gap-1">
-            <button
-              type="button"
-              onClick={onReportButtonClick}
-              disabled={(!reportingEnabled || settingsLoading) && !isPicking}
-              title={
-                paused
-                  ? 'Los reportes están pausados'
-                  : settingsLoading
-                    ? 'Cargando configuración...'
-                    : undefined
-              }
-              className="rounded-md bg-slate-900 px-2 py-1 text-[11px] font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
-            >
-              {isPicking ? 'Cancelar' : 'Reportar'}
-            </button>
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              title="Copiar enlace de esta vista"
-              className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-800 transition-colors hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-            >
-              Copiar enlace
-            </button>
-            <button
-              type="button"
-              onClick={onTakedownClick}
-              className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-800 transition-colors hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-            >
-              Solicitar baja
-            </button>
-            <button
-              type="button"
-              aria-expanded={panelOpen}
-              aria-controls="map-overlay-controls"
-              onClick={handleToggle}
-              className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-800 transition-colors hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-            >
-              {panelOpen ? 'Ocultar' : 'Filtros'}
-            </button>
-          </div>
+        <p
+          className="text-[11px] font-medium text-amber-800 dark:text-amber-300 sm:text-xs"
+          role="status"
+        >
+          Reportes ciudadanos no verificados. Las ubicaciones son aproximadas.
+        </p>
+        {bannerText ? (
+          <p className="mt-1 text-[11px] text-sky-800 dark:text-sky-300 sm:text-xs">
+            {bannerText}
+          </p>
+        ) : null}
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onReportButtonClick}
+            disabled={(!reportingEnabled || settingsLoading) && !isPicking}
+            title={
+              paused
+                ? 'Los reportes están pausados'
+                : settingsLoading
+                  ? 'Cargando configuración...'
+                  : undefined
+            }
+            className="rounded-md bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
+          >
+            {isPicking ? 'Cancelar' : 'Reportar'}
+          </button>
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            title="Copiar enlace de esta vista"
+            className="rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-800 transition-colors hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+          >
+            Copiar enlace
+          </button>
+          <button
+            type="button"
+            aria-expanded={panelOpen}
+            aria-controls="map-overlay-controls"
+            onClick={handleToggle}
+            className="rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-800 transition-colors hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+          >
+            {panelOpen ? 'Ocultar' : 'Filtros'}
+          </button>
         </div>
 
         {copyStatus !== 'idle' ? (

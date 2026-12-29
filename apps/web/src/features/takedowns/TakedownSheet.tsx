@@ -14,7 +14,7 @@ import {
 } from './takedownApi.ts'
 
 type TakedownSheetProps = {
-  reportId?: string
+  reportId: string
   onClose: () => void
 }
 
@@ -72,9 +72,7 @@ export function TakedownSheet({ reportId, onClose }: TakedownSheetProps) {
               {sent ? 'Solicitud enviada' : 'Solicitar baja'}
             </h2>
             <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-300">
-              {reportId
-                ? 'Pedí que revisen este reporte.'
-                : 'Pedí que revisen un reporte o contactá al responsable.'}
+              Pedí que revisen este reporte.
             </p>
           </div>
           <button
