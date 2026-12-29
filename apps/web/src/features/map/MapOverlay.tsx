@@ -130,7 +130,7 @@ export function MapOverlay({
             aria-expanded={panelOpen}
             aria-controls="map-overlay-controls"
             onClick={handleToggle}
-            className="rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-800 transition-colors hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            className="rounded-md bg-sky-700 px-2.5 py-1 text-[11px] font-medium text-white transition-colors hover:bg-sky-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-sky-700 dark:text-white dark:hover:bg-sky-600"
           >
             {panelOpen ? 'Ocultar' : 'Filtros'}
           </button>

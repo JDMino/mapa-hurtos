@@ -161,7 +161,7 @@
 * [x] **F7.1 [AGENTE] `POST /api/reports/:id/vote`** (un voto por huella y reporte, límite diario, `voting_enabled`) y botones Confirmar/Marcar en el detalle; recordar localmente lo ya votado (solo UX).
 * [x] **F7.2 [AGENTE] Verificar** conteos, pesos del heatmap y paso a `pending` al alcanzar el umbral (tests).
 * [x] **F7.3 [AGENTE] `POST /api/takedowns`** y UI "Solicitar baja" (motivo de lista, email opcional con aviso de uso y retención).
-* [ ] **F7.4 [AGENTE] Tests** de límites y de que el email no se exponga en rutas públicas.
+* [x] **F7.4 [AGENTE] Tests** de límites y de que el email no se exponga en rutas públicas.
 
 **Hecho cuando:** un reporte marcado por varias huellas distintas deja de verse en el mapa.
 
