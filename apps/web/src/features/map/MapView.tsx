@@ -28,6 +28,7 @@ type MapViewProps = {
   onPickLocation?: (point: LngLat) => void
   onCancelPick?: () => void
   onVoted?: () => void
+  onTakedownRequest?: (reportId: string) => void
   onLoad?: (map: MapLibreMap) => void
 }
 
@@ -70,6 +71,7 @@ export default function MapView({
   onPickLocation,
   onCancelPick,
   onVoted,
+  onTakedownRequest,
   onLoad,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -79,6 +81,7 @@ export default function MapView({
   const onLoadRef = useRef(onLoad)
   const onPickRef = useRef(onPickLocation)
   const onVotedRef = useRef(onVoted)
+  const onTakedownRef = useRef(onTakedownRequest)
   const pickingRef = useRef(picking)
   const votingEnabledRef = useRef(votingEnabled)
   const reportsRef = useRef(reports)
@@ -98,6 +101,10 @@ export default function MapView({
   useEffect(() => {
     onVotedRef.current = onVoted
   }, [onVoted])
+
+  useEffect(() => {
+    onTakedownRef.current = onTakedownRequest
+  }, [onTakedownRequest])
 
   useEffect(() => {
     votingEnabledRef.current = votingEnabled
@@ -219,7 +226,16 @@ export default function MapView({
           .setHTML(html)
           .addTo(map)
         popupRef.current = popup
+        const takedownButton = popup
+          .getElement()
+          .querySelector<HTMLButtonElement>('[data-takedown-action]')
+        const handleTakedown = () => {
+          if (reportId) onTakedownRef.current?.(reportId)
+          popup.remove()
+        }
+        if (takedownButton) takedownButton.addEventListener('click', handleTakedown)
         popup.on('close', () => {
+          takedownButton?.removeEventListener('click', handleTakedown)
           voteActionsRef.current?.dispose()
           voteActionsRef.current = null
         })

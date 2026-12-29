@@ -8,6 +8,9 @@ import { toReportFilters } from './features/filters/urlFilters.ts'
 import { ReportSheet } from './features/reports/ReportSheet.tsx'
 import { useReports } from './features/reports/useReports.ts'
 import { useSettings } from './features/settings/useSettings.ts'
+import { TakedownSheet } from './features/takedowns/TakedownSheet.tsx'
+
+type TakedownTarget = { reportId?: string } | null
 
 export default function App() {
   const queryClient = useQueryClient()
@@ -16,6 +19,7 @@ export default function App() {
   const settingsQuery = useSettings()
   const [isPicking, setIsPicking] = useState(false)
   const [reportPoint, setReportPoint] = useState<LngLat | null>(null)
+  const [takedownTarget, setTakedownTarget] = useState<TakedownTarget>(null)
 
   const reports = reportsQuery.data?.items ?? []
   const reportCount = reportsQuery.data?.count ?? reports.length
@@ -50,11 +54,13 @@ export default function App() {
         onPickLocation={handlePickLocation}
         onCancelPick={() => setIsPicking(false)}
         onVoted={() => void queryClient.invalidateQueries({ queryKey: ['reports'] })}
+        onTakedownRequest={(reportId) => setTakedownTarget({ reportId })}
       />
       <MapOverlay
         viewState={viewState}
         onViewStateChange={updateViewState}
         onReportButtonClick={handleReportButtonClick}
+        onTakedownClick={() => setTakedownTarget({})}
         reportingEnabled={settingsQuery.data?.reporting_enabled ?? false}
         settingsLoading={settingsQuery.isLoading}
         isPicking={isPicking}
@@ -68,6 +74,12 @@ export default function App() {
           point={reportPoint}
           onClose={() => setReportPoint(null)}
           onCreated={handleCreated}
+        />
+      ) : null}
+      {takedownTarget ? (
+        <TakedownSheet
+          reportId={takedownTarget.reportId}
+          onClose={() => setTakedownTarget(null)}
         />
       ) : null}
     </main>

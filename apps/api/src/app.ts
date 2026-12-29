@@ -7,6 +7,7 @@ import {
   securityHeadersMiddleware,
 } from './lib/middleware.ts'
 import { registerPublicRoutes } from './routes/public.ts'
+import { registerTakedownRoutes } from './routes/takedowns.ts'
 import { registerVoteRoutes } from './routes/votes.ts'
 import type { SqlClient } from './lib/db.ts'
 import type { TurnstileVerifier } from './lib/turnstile.ts'
@@ -39,6 +40,7 @@ export function createApp(options: AppOptions = {}) {
   }
   registerPublicRoutes(app, routeDeps)
   registerVoteRoutes(app, routeDeps)
+  registerTakedownRoutes(app, routeDeps)
 
   return app
 }

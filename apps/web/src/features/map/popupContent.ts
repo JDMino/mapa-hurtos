@@ -93,6 +93,9 @@ export function formatReportPopupHtml(report: PopupFields, voteState?: PopupVote
       <p style="margin:4px 0 0;color:#555">Reporte ciudadano no verificado</p>
       ${sourceLine}
       ${voteState ? formatVoteSectionHtml(voteState) : ''}
+      <div style="margin-top:6px;border-top:1px solid #ddd;padding-top:6px">
+        <button type="button" data-takedown-action style="padding:0;border:0;background:none;color:#475569;font:11px system-ui,sans-serif;text-decoration:underline;cursor:pointer">Solicitar baja</button>
+      </div>
     </div>
   `.trim()
 }

@@ -19,6 +19,8 @@ describe('formatReportPopupHtml', () => {
     expect(html).toContain('Sin violencia')
     expect(html).toContain('Confirmaciones: 2')
     expect(html).toContain('Reporte ciudadano no verificado')
+    expect(html).toContain('data-takedown-action')
+    expect(html).toContain('Solicitar baja')
     expect(html).not.toContain('Ver fuente')
   })
 
@@ -92,5 +94,6 @@ describe('formatReportPopupHtml', () => {
     const paused = formatReportPopupHtml(report, { votingEnabled: false })
     expect(paused).not.toContain('data-vote-kind')
     expect(paused).not.toContain('Ya registraste tu voto')
+    expect(paused).toContain('data-takedown-action')
   })
 })

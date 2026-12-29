@@ -8,6 +8,7 @@ type MapOverlayProps = {
   viewState: ViewState
   onViewStateChange: (patch: Partial<ViewState>) => void
   onReportButtonClick: () => void
+  onTakedownClick: () => void
   reportingEnabled?: boolean
   settingsLoading?: boolean
   isPicking?: boolean
@@ -28,6 +29,7 @@ export function MapOverlay({
   viewState,
   onViewStateChange,
   onReportButtonClick,
+  onTakedownClick,
   reportingEnabled = false,
   settingsLoading = false,
   isPicking = false,
@@ -127,6 +129,13 @@ export function MapOverlay({
               className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-800 transition-colors hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
             >
               Copiar enlace
+            </button>
+            <button
+              type="button"
+              onClick={onTakedownClick}
+              className="rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-800 transition-colors hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            >
+              Solicitar baja
             </button>
             <button
               type="button"
