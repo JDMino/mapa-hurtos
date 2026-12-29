@@ -16,8 +16,8 @@ describe('heatmapLayer', () => {
       ['coalesce', ['get', 'weight'], 0.5],
       0,
       0,
-      1,
-      1,
+      1.25,
+      1.25,
     ])
 
     expect(paint['heatmap-intensity']).toEqual([

@@ -23,6 +23,7 @@ const validBody = { kind: 'confirm', turnstileToken: 'XXXX.DUMMY.TOKEN.XXXX' }
 type SettingsRow = {
   voting_enabled: boolean
   max_votes_per_day: number
+  flag_threshold: number
 }
 
 let originalSettings: SettingsRow
@@ -69,15 +70,50 @@ async function restoreSettings() {
   await owner`
     update app_settings
     set voting_enabled = ${originalSettings.voting_enabled},
-        max_votes_per_day = ${originalSettings.max_votes_per_day}
+        max_votes_per_day = ${originalSettings.max_votes_per_day},
+        flag_threshold = ${originalSettings.flag_threshold}
     where id = true
   `
+}
+
+async function castVote(id: string, kind: 'confirm' | 'flag', ipOctet: number) {
+  // 203.0.113.0/24 es de documentación RFC 5737; cada octeto produce una huella distinta.
+  const res = await postVote(
+    { kind, turnstileToken: 'XXXX.DUMMY.TOKEN.XXXX' },
+    id,
+    `203.0.113.${ipOctet}`,
+  )
+  expect(res.status).toBe(201)
+}
+
+async function publicReportById(id: string) {
+  const rows = await appDb<{ confirmations: number; weight: number }[]>`
+    select confirmations, round(weight::numeric, 2)::float8 as weight
+    from public_reports where id = ${id}::uuid
+  `
+  return rows[0]
+}
+
+async function getReportsApi() {
+  const res = await api.request('/api/reports?dias=30')
+  expect(res.status).toBe(200)
+  const json = (await res.json()) as {
+    items: { id: string; confirmations: number; weight: number }[]
+    count: number
+  }
+  return {
+    ...json,
+    items: json.items.map((r) => ({
+      ...r,
+      weight: Math.round(r.weight * 100) / 100,
+    })),
+  }
 }
 
 describeDb('POST /api/reports/:id/vote contra DB real (F7.1)', () => {
   beforeAll(async () => {
     const rows = await owner<SettingsRow[]>`
-      select voting_enabled, max_votes_per_day from app_settings where id = true
+      select voting_enabled, max_votes_per_day, flag_threshold from app_settings where id = true
     `
     originalSettings = rows[0]!
   })
@@ -159,6 +195,101 @@ describeDb('POST /api/reports/:id/vote contra DB real (F7.1)', () => {
       const res = await postVote(validBody, id)
       expect(res.status).toBe(404)
       expect(await res.json()).toEqual({ error: 'report_not_found' })
+    } finally {
+      await restoreSettings()
+    }
+  })
+
+  it('suma confirmaciones y actualiza el peso del heatmap sin duplicar por huella', async () => {
+    await owner`update app_settings set max_votes_per_day = 100, flag_threshold = 3 where id = true`
+    try {
+      const id = await createTestReport()
+      expect((await getReportsApi()).items.find((r) => r.id === id)).toMatchObject({
+        confirmations: 0,
+        weight: 0.5,
+      })
+
+      await castVote(id, 'confirm', 80)
+      expect(await publicReportById(id)).toEqual({ confirmations: 1, weight: 0.75 })
+
+      const repeated = await postVote(validBody, id, '203.0.113.80')
+      expect(repeated.status).toBe(409)
+      expect(await publicReportById(id)).toEqual({ confirmations: 1, weight: 0.75 })
+
+      for (const octet of [81, 82, 83]) await castVote(id, 'confirm', octet)
+
+      expect(await publicReportById(id)).toEqual({ confirmations: 4, weight: 1.25 })
+      expect((await getReportsApi()).items.find((r) => r.id === id)).toMatchObject({
+        confirmations: 4,
+        weight: 1.25,
+      })
+    } finally {
+      await restoreSettings()
+    }
+  })
+
+  it('reduce el peso con marcas hasta el piso de 0.1 sin ocultar antes del umbral', async () => {
+    await owner`update app_settings set max_votes_per_day = 100, flag_threshold = 20 where id = true`
+    try {
+      const id = await createTestReport()
+      await castVote(id, 'confirm', 84)
+      for (const octet of [85, 86, 87, 88]) await castVote(id, 'flag', octet)
+
+      const rows = await owner<{ status: string; confirmations: number; flags: number }[]>`
+        select status, confirmations, flags from reports where id = ${id}::uuid
+      `
+      expect(rows[0]).toEqual({ status: 'visible', confirmations: 1, flags: 4 })
+      expect(await publicReportById(id)).toEqual({ confirmations: 1, weight: 0.1 })
+      expect((await getReportsApi()).items.find((r) => r.id === id)).toMatchObject({
+        confirmations: 1,
+        weight: 0.1,
+      })
+    } finally {
+      await restoreSettings()
+    }
+  })
+
+  it('pasa a pending al alcanzar el umbral de marcas y deja de verse en el mapa', async () => {
+    await owner`update app_settings set max_votes_per_day = 100, flag_threshold = 3 where id = true`
+    try {
+      const id = await createTestReport()
+      await castVote(id, 'flag', 89)
+      await castVote(id, 'flag', 90)
+
+      const before = await owner<{ status: string; flags: number }[]>`
+        select status, flags from reports where id = ${id}::uuid
+      `
+      expect(before[0]).toEqual({ status: 'visible', flags: 2 })
+      expect((await getReportsApi()).items.some((r) => r.id === id)).toBe(true)
+
+      await castVote(id, 'flag', 91)
+      const after = await owner<{ status: string; confirmations: number; flags: number }[]>`
+        select status, confirmations, flags from reports where id = ${id}::uuid
+      `
+      expect(after[0]).toEqual({ status: 'pending', confirmations: 0, flags: 3 })
+      expect(await publicReportById(id)).toBeUndefined()
+      expect((await getReportsApi()).items.some((r) => r.id === id)).toBe(false)
+    } finally {
+      await restoreSettings()
+    }
+  })
+
+  it('permanece visible si las confirmaciones igualan las marcas en el umbral', async () => {
+    await owner`update app_settings set max_votes_per_day = 100, flag_threshold = 3 where id = true`
+    try {
+      const id = await createTestReport()
+      for (const octet of [92, 93, 94]) await castVote(id, 'confirm', octet)
+      for (const octet of [95, 96, 97]) await castVote(id, 'flag', octet)
+
+      const rows = await owner<{ status: string; confirmations: number; flags: number }[]>`
+        select status, confirmations, flags from reports where id = ${id}::uuid
+      `
+      expect(rows[0]).toEqual({ status: 'visible', confirmations: 3, flags: 3 })
+      expect(await publicReportById(id)).toEqual({ confirmations: 3, weight: 0.5 })
+      expect((await getReportsApi()).items.find((r) => r.id === id)).toMatchObject({
+        confirmations: 3,
+        weight: 0.5,
+      })
     } finally {
       await restoreSettings()
     }
