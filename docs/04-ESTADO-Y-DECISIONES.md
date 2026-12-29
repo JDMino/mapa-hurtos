@@ -2,7 +2,7 @@
 
 > **Fuente de verdad del progreso.** El agente lo lee al empezar cada sesión y lo actualiza al terminar cada paso. Si otro documento lo contradice, manda este.
 
-Última actualización: 29/12/2026 · Documentación v3 (desarrollo local con OpenCode, sin Docker, API propia). F6 cerrada y confirmada visualmente; F7 cerrada (F7.1–F7.4: votos, pesos, bajas y tests de límites/privacidad), con UI de F7.3 validada visualmente y botón "Ocultar"/"Filtros" destacado. Verificación verde.
+Última actualización: 29/12/2026 · Documentación v3 (desarrollo local con OpenCode, sin Docker, API propia). F6 cerrada y confirmada visualmente; F7 cerrada (F7.1–F7.4: votos, pesos, bajas y tests de límites/privacidad) y **confirmada visualmente por el usuario** (incluido el botón "Ocultar"/"Filtros" destacado y el flujo de baja desde el popup). Verificación verde.
 
 ## 1\. Entorno (completar en F0)
 
@@ -28,8 +28,8 @@
 * **Hecho:** idea validada, alcance definido, prototipo visual (`docs/referencia-prototipo.html`), documentación v3, F0 completo, F1 completo (repo/workspaces/calidad/env/health test/remoto GitHub), F2 completo (bootstrap, migraciones 0001–0005, seed, tests DB, purge), F3 completo (`env.ts`+`db.ts`, middlewares de seguridad/origin/body-limit/errores, `packages/shared` con catálogos+zod+geo/snap, `GET /api/settings` y `GET /api/reports` con filtros validados y lista blanca, tests API), F4 completo (`MapView` en MapLibre, geocerca ajustada, hook `useReports(filters)`, calor/puntos con popup, selector de vista, leyenda/aviso, estados/banner y botón "mi ubicación"), F5 completo (F5.1–F5.4: filtros y vista en la URL, UI mobile first, tests de mapeo y botón "copiar enlace"), F6.1 completo (claves de prueba de Turnstile cargadas en `.env` por el usuario), F6.2 completo (`POST /api/reports` con flujo completo de `docs/02` §7 y tests) y F6.3 completo (UI del reporte: selección de ubicación, hoja inferior con catálogos, widget Turnstile y confirmación, validada visualmente por el usuario), y F6.4 completo (mensajes claros y recuperación ante 429, 503, 422 y fallos de red, validado visualmente), y F6.5 completo (aviso de reportes parecidos a ≤ 100 m en las últimas 24 h con sugerencia de confirmar los existentes, validado visualmente), y F6.6 completo (tests de API con DB falsa y tests de integración contra `mapa_hurtos_test`), y F7.1 completo (`POST /api/reports/:id/vote` con `voting_enabled`, hash diario de IP, límite diario y unicidad por reporte+huella; botones Confirmar/Marcar en el popup con Turnstile y recuerdo local UX), y F7.2 completo (tests contra DB real de conteos, pesos de `public_reports` y paso a `pending` al alcanzar el umbral de marcas, más rango completo de peso en el heatmap), y F7.3 completo (`POST /api/takedowns` con Turnstile, límite diario por huella y email opcional; hoja "Solicitar baja" desde el popup y desde el overlay), y F7.4 completo (tests de límite diario de bajas y de no exposición del email en rutas y vistas públicas; `fileParallelism: false` en Vitest para evitar carreras sobre `app_settings`).
 * **En curso:** —
 * **Decisiones nuevas en esta sesión:** ninguna (vigentes D-001–D-029 y D-033; D-030–D-032 pendientes para F12/F13). Nota operativa: las solicitudes de baja reutilizan `max_votes_per_day` como límite diario por huella y `requester_hash` (sin IP).
-* **Pendientes:** F8–F15. Validaciones visuales de F4.1–F4.8, F5.1–F5.4, F6.3–F6.5, F7.1 y ajuste mobile de F7.3 confirmadas por el usuario; falta confirmar el nuevo color del botón "Ocultar"/"Filtros".
-* **Próximo paso:** F8.1 [AGENTE] (autenticación de la API: login, sesiones en cookie `httpOnly`, `me`, `logout` y middleware `requireAdmin`), previo OK del usuario.
+* **Pendientes:** F8–F15. Todas las validaciones visuales de F4–F7 confirmadas por el usuario (incluido F7 completo y el color del botón "Ocultar"/"Filtros").
+* **Próximo paso:** F8.1 [AGENTE] (autenticación de la API: login, sesiones en cookie `httpOnly`, `me`, `logout` y middleware `requireAdmin`), **frenado a pedido del usuario: no avanzar sin OK explícito**.
 * **Bloqueos:** ninguno
 
 ## 3\. Avance por fase
@@ -118,6 +118,14 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 |20/12/2026|**v3:** desarrollo local con OpenCode y modelo gratuito, sin Docker; backend propio Hono + PostgreSQL local; auth de admin propia con MFA; plan local-first con etiquetas [AGENTE]/[TUTORIAL]; se agregan `AGENTS.md`, `opencode.json` y `docs/05-GUIA-OPENCODE.md`|
 
 ## 8\. Registro de sesiones
+
+### Cierre de sesión 29/12/2026 — OpenCode / Big Pickle (F7 confirmada)
+
+* El usuario confirmó visualmente F7 completa (popup con Confirmar/Marcar, hoja "Solicitar baja" desde el popup, overlay mobile reacomodado y botón "Ocultar"/"Filtros" en azul `sky-700`).
+* Se revisaron tres mensajes de consola reportados por el usuario y se concluyó que son esperables, sin cambios de código: `Tracking Prevention blocked access to storage` (bloqueo de `localStorage` por el navegador; `readLocalVote`/`saveLocalVote` ya usan `try/catch` y el voto se guarda igual en la API), `409 Conflict` en `POST /api/reports/:id/vote` (`already_voted` del control anti-duplicado, que el usuario vuelve a intentar al no recordar el voto local) y `GL_INVALID_VALUE`/`Framebuffer is incomplete: Attachment has zero size` (aviso transitorio de WebGL/MapLibre cuando el canvas se inicializa o redimensiona con tamaño 0; sin impacto si el mapa se renderiza bien).
+* Decisiones nuevas: ninguna. Cambios en esquema / variables / endpoints: ninguno.
+* Verificación del cierre: `npm run check` verde (check:docs, lint, typecheck, 25 archivos / 149 tests, build). Sincronización con `origin/main` vía `git push`.
+* Pendientes o bloqueos: **F8.1 frenado a pedido explícito del usuario**; no avanzar sin OK. Próximo paso (cuando el usuario lo autorice): F8.1 [AGENTE] (autenticación de la API).
 
 ### Sesión 29/12/2026 — OpenCode / Big Pickle (ajuste de botón y F7.4)
 
