@@ -90,7 +90,7 @@ describeDb('login, sesiones y requireAdmin contra DB real (F8.1)', () => {
   it('crea sesión parcial hasheada con cookie httpOnly y auditoría en la misma transacción', async () => {
     const res = await postLogin({ email, password })
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ mfa_required: true })
+    expect(await res.json()).toEqual({ mfa_required: true, mfa_enabled: false })
     const cookie = res.headers.get('set-cookie') ?? ''
     expect(cookie).toContain('HttpOnly')
     expect(cookie).toContain('SameSite=Strict')

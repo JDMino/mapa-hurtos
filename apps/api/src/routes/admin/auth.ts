@@ -37,6 +37,7 @@ type UserRow = {
   id: string
   email: string
   password_hash: string
+  totp_enabled: boolean
   failed_attempts: number
   locked_until: Date | null
 }
@@ -73,7 +74,7 @@ export function registerAdminAuthRoutes(app: Hono, deps: AdminAuthDeps = {}) {
     }
 
     const users = await db()<UserRow[]>`
-      select id, email, password_hash, failed_attempts, locked_until
+      select id, email, password_hash, totp_enabled, failed_attempts, locked_until
       from admin_users where email = ${email} limit 1
     `
     const user = users[0]
@@ -121,7 +122,7 @@ export function registerAdminAuthRoutes(app: Hono, deps: AdminAuthDeps = {}) {
     if (!session) return c.json({ error: 'internal_error' }, 500)
     setSessionCookie(c, token, secureCookie)
     // La sesión queda parcial hasta completar MFA (F8.2).
-    return c.json({ mfa_required: true })
+    return c.json({ mfa_required: true, mfa_enabled: user.totp_enabled })
   })
 
   app.get('/api/admin/me', async (c) => {

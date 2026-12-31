@@ -32,6 +32,7 @@ type FakeDbState = {
     id: string
     email: string
     password_hash: string
+    totp_enabled: boolean
     failed_attempts: number
     locked_until: Date | null
   }> | null
@@ -60,6 +61,7 @@ function makeFakeDb(state: FakeDbState = {}) {
           id: adminId,
           email,
           password_hash: passwordHash,
+          totp_enabled: false,
           failed_attempts: 0,
           locked_until: null,
           ...state.user,
@@ -230,7 +232,7 @@ describe('autenticación de admin (F8.1)', () => {
     const state: FakeDbState = { user: { failed_attempts: 3 } }
     const res = await postLogin(makeApp(state))
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ mfa_required: true })
+    expect(await res.json()).toEqual({ mfa_required: true, mfa_enabled: false })
 
     const cookie = res.headers.get('set-cookie') ?? ''
     expect(cookie).toContain('mapa_admin_session=')

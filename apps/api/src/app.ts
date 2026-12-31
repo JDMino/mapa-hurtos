@@ -7,6 +7,7 @@ import {
   securityHeadersMiddleware,
 } from './lib/middleware.ts'
 import { registerAdminAuthRoutes } from './routes/admin/auth.ts'
+import { registerAdminMfaRoutes } from './routes/admin/mfa.ts'
 import { registerPublicRoutes } from './routes/public.ts'
 import { registerTakedownRoutes } from './routes/takedowns.ts'
 import { registerVoteRoutes } from './routes/votes.ts'
@@ -19,6 +20,7 @@ export type AppOptions = {
   hashPepper?: string
   sessionSecret?: string
   secureCookie?: boolean
+  totpEncKey?: string
   turnstileSecret?: string
   verifyTurnstile?: TurnstileVerifier
 }
@@ -40,6 +42,7 @@ export function createApp(options: AppOptions = {}) {
     hashPepper: options.hashPepper,
     sessionSecret: options.sessionSecret,
     secureCookie: options.secureCookie,
+    totpEncKey: options.totpEncKey,
     appOrigin,
     turnstileSecret: options.turnstileSecret,
     verifyTurnstile: options.verifyTurnstile,
@@ -48,6 +51,7 @@ export function createApp(options: AppOptions = {}) {
   registerVoteRoutes(app, routeDeps)
   registerTakedownRoutes(app, routeDeps)
   registerAdminAuthRoutes(app, routeDeps)
+  registerAdminMfaRoutes(app, routeDeps)
 
   return app
 }
