@@ -22,6 +22,7 @@
     "db:migrate": "node scripts/migrate.mjs",
     "db:reset:test": "node scripts/migrate.mjs --url-env=DATABASE_URL_OWNER_TEST --reset",
     "db:seed": "node scripts/seed.mjs",
+    "admin:create": "node scripts/admin-create.mjs",
     "job:purge": "node scripts/purge.mjs"
   },
   "devDependencies": {
