@@ -6,6 +6,7 @@ import {
   originCheckMiddleware,
   securityHeadersMiddleware,
 } from './lib/middleware.ts'
+import { registerAdminAuthRoutes } from './routes/admin/auth.ts'
 import { registerPublicRoutes } from './routes/public.ts'
 import { registerTakedownRoutes } from './routes/takedowns.ts'
 import { registerVoteRoutes } from './routes/votes.ts'
@@ -16,6 +17,8 @@ export type AppOptions = {
   appOrigin?: string
   db?: SqlClient
   hashPepper?: string
+  sessionSecret?: string
+  secureCookie?: boolean
   turnstileSecret?: string
   verifyTurnstile?: TurnstileVerifier
 }
@@ -35,12 +38,16 @@ export function createApp(options: AppOptions = {}) {
   const routeDeps = {
     db: options.db,
     hashPepper: options.hashPepper,
+    sessionSecret: options.sessionSecret,
+    secureCookie: options.secureCookie,
+    appOrigin,
     turnstileSecret: options.turnstileSecret,
     verifyTurnstile: options.verifyTurnstile,
   }
   registerPublicRoutes(app, routeDeps)
   registerVoteRoutes(app, routeDeps)
   registerTakedownRoutes(app, routeDeps)
+  registerAdminAuthRoutes(app, routeDeps)
 
   return app
 }
