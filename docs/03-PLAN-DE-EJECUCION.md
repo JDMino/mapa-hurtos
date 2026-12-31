@@ -174,7 +174,7 @@
 * [x] **F8.1 [AGENTE] Autenticación en la API:** `login` (bcrypt, bloqueo por intentos, mensajes genéricos), sesiones (token aleatorio, `sha256` en base, cookie `httpOnly`), `me`, `logout`, middleware `requireAdmin` que exige sesión **y** MFA cumplido.
 * [x] **F8.2 [AGENTE] MFA TOTP:** `enroll` (secreto cifrado con `TOTP_ENC_KEY` + QR), `confirm`, `verify` en login.
 * [x] **F8.3 [AGENTE] Script `scripts/admin-create.mjs`** (pide email y contraseña por prompt de terminal; valida fortaleza; guarda el hash).
-* [ ] **F8.4 [TUTORIAL] Crear el administrador y activar el MFA.** El usuario corre `npm run admin:create` **en su propia terminal** (el agente no puede teclear contraseñas), entra a `/admin/login`, escanea el QR con su app autenticadora y confirma un código. Guardar un **código de respaldo** / la clave en el gestor de contraseñas.
+* [x] **F8.4 [TUTORIAL] Crear el administrador y activar el MFA.** El usuario corre `npm run admin:create` **en su propia terminal** (el agente no puede teclear contraseñas), entra a `/admin/login`, escanea el QR con su app autenticadora y confirma un código. Guardar un **código de respaldo** / la clave en el gestor de contraseñas.
 * [ ] **F8.5 [AGENTE] Rutas protegidas del front:** guardas, redirección al login, pantalla de acceso denegado, `noindex`.
 * [ ] **F8.6 [AGENTE] Dashboard** (`GET /api/admin/stats`): totales, últimas 24 h, pendientes, marcados, bajas abiertas, desglose por tipo y fuente.
 * [ ] **F8.7 [AGENTE] Cola de moderación:** lista de `pending` con vista en mapa; aprobar / ocultar / eliminar; acciones en lote.
