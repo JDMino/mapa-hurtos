@@ -71,6 +71,27 @@ export type AdminReportsQuery = {
 
 export type ModerationStatus = 'visible' | 'hidden' | 'deleted'
 
+export type AdminReportUpdateInput = {
+  crime_type: CrimeType
+  stolen_item: StolenItem
+  modus: Modus
+  place_type: PlaceType
+  offenders: OffendersCount
+  violence: ViolenceLevel
+  occurred_on: string
+  time_band: TimeBand
+  denounced: DenouncedStatus
+  status: ReportStatus
+  admin_note: string | null
+  lat: number
+  lng: number
+}
+
+export function normalizeAdminNote(note: string): string | null {
+  const trimmed = note.trim()
+  return trimmed ? trimmed : null
+}
+
 export class AdminApiError extends Error {
   status: number
   code: string
@@ -148,6 +169,23 @@ export function updateAdminReportsStatus(
   return request<{ updated: number; ids: string[] }>('/api/admin/reports/status', {
     method: 'POST',
     body: JSON.stringify({ ids, status }),
+  })
+}
+
+export function getAdminReport(id: string, signal?: AbortSignal): Promise<AdminReport> {
+  return request<AdminReport>(
+    `/api/admin/reports/${encodeURIComponent(id)}`,
+    signal ? { signal } : undefined,
+  )
+}
+
+export function updateAdminReport(
+  id: string,
+  input: AdminReportUpdateInput,
+): Promise<AdminReport> {
+  return request<AdminReport>(`/api/admin/reports/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: JSON.stringify(input),
   })
 }
 

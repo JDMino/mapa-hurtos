@@ -2,8 +2,17 @@ import type { Hono } from 'hono'
 import { z } from 'zod'
 import {
   CRIME_TYPES,
+  DENOUNCED_STATUSES,
+  MODUS,
+  OFFENDERS_COUNTS,
+  PLACE_TYPES,
   REPORT_SOURCES,
   REPORT_STATUSES,
+  STOLEN_ITEMS,
+  TIME_BANDS,
+  VIOLENCE_LEVELS,
+  isWithinGeofence,
+  snapPoint,
   type CrimeType,
   type DenouncedStatus,
   type Modus,
@@ -17,6 +26,7 @@ import {
 } from '@mapa/shared'
 import { insertAudit } from '../../lib/audit.ts'
 import { getDb } from '../../lib/db.ts'
+import { todayAr } from '../../lib/hash.ts'
 import { requireAdmin, type SessionDeps } from '../../lib/session.ts'
 
 export type AdminReportsDeps = SessionDeps
@@ -93,6 +103,31 @@ const listQuerySchema = z.object({
   pageSize: paginationNumber(100).default(20),
 })
 
+const idSchema = z.string().uuid()
+
+const adminNoteSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .nullable()
+  .transform((value) => (value ? value : null))
+
+const updateReportSchema = z.object({
+  crime_type: z.enum(CRIME_TYPES),
+  stolen_item: z.enum(STOLEN_ITEMS),
+  modus: z.enum(MODUS),
+  place_type: z.enum(PLACE_TYPES),
+  offenders: z.enum(OFFENDERS_COUNTS),
+  violence: z.enum(VIOLENCE_LEVELS),
+  occurred_on: isoDateSchema,
+  time_band: z.enum(TIME_BANDS),
+  denounced: z.enum(DENOUNCED_STATUSES),
+  status: z.enum(REPORT_STATUSES),
+  admin_note: adminNoteSchema,
+  lat: z.number().finite(),
+  lng: z.number().finite(),
+})
+
 function toIsoDate(value: Date | string): string {
   return value instanceof Date ? value.toISOString().slice(0, 10) : String(value).slice(0, 10)
 }
@@ -122,6 +157,24 @@ function normalizeReport(row: ReportRow): AdminReport {
     flags: Number(row.flags),
     admin_note: row.admin_note,
     created_at: toIsoDateTime(row.created_at),
+  }
+}
+
+function editableSnapshot(report: AdminReport) {
+  return {
+    lat: report.lat,
+    lng: report.lng,
+    crime_type: report.crime_type,
+    stolen_item: report.stolen_item,
+    modus: report.modus,
+    place_type: report.place_type,
+    offenders: report.offenders,
+    violence: report.violence,
+    occurred_on: report.occurred_on,
+    time_band: report.time_band,
+    denounced: report.denounced,
+    status: report.status,
+    admin_note: report.admin_note,
   }
 }
 
@@ -203,6 +256,148 @@ export function registerAdminReportsRoutes(app: Hono, deps: AdminReportsDeps = {
       pageSize,
       totalPages: Math.ceil(total / pageSize),
     })
+  })
+
+  app.get('/api/admin/reports/:id', requireAdmin(deps), async (c) => {
+    const idParsed = idSchema.safeParse(c.req.param('id'))
+    if (!idParsed.success) return c.json({ error: 'invalid_id' }, 400)
+
+    const rows = await db()<ReportRow[]>`
+      select
+        id,
+        st_y(geom::geometry) as lat,
+        st_x(geom::geometry) as lng,
+        crime_type::text as crime_type,
+        stolen_item::text as stolen_item,
+        modus::text as modus,
+        place_type::text as place_type,
+        offenders::text as offenders,
+        violence::text as violence,
+        occurred_on,
+        time_band::text as time_band,
+        denounced::text as denounced,
+        source::text as source,
+        source_url,
+        status::text as status,
+        confirmations,
+        flags,
+        admin_note,
+        created_at
+      from reports
+      where id = ${idParsed.data}::uuid
+      limit 1
+    `
+    const row = rows[0]
+    if (!row) return c.json({ error: 'not_found' }, 404)
+    return c.json(normalizeReport(row))
+  })
+
+  app.put('/api/admin/reports/:id', requireAdmin(deps), async (c) => {
+    const idParsed = idSchema.safeParse(c.req.param('id'))
+    if (!idParsed.success) return c.json({ error: 'invalid_id' }, 400)
+
+    let raw: unknown
+    try {
+      raw = await c.req.json()
+    } catch {
+      return c.json({ error: 'invalid_json' }, 400)
+    }
+
+    const parsed = updateReportSchema.safeParse(raw)
+    if (!parsed.success) return c.json({ error: 'invalid_body' }, 400)
+    const body = parsed.data
+
+    if (body.occurred_on > todayAr()) return c.json({ error: 'invalid_date' }, 422)
+    if (!isWithinGeofence({ lat: body.lat, lng: body.lng })) {
+      return c.json({ error: 'outside_geofence' }, 422)
+    }
+
+    const point = snapPoint({ lat: body.lat, lng: body.lng })
+    const session = c.var.adminSession
+
+    const updated = await db().begin(async (tx) => {
+      const existingRows = await tx<ReportRow[]>`
+        select
+          id,
+          st_y(geom::geometry) as lat,
+          st_x(geom::geometry) as lng,
+          crime_type::text as crime_type,
+          stolen_item::text as stolen_item,
+          modus::text as modus,
+          place_type::text as place_type,
+          offenders::text as offenders,
+          violence::text as violence,
+          occurred_on,
+          time_band::text as time_band,
+          denounced::text as denounced,
+          source::text as source,
+          source_url,
+          status::text as status,
+          confirmations,
+          flags,
+          admin_note,
+          created_at
+        from reports
+        where id = ${idParsed.data}::uuid
+        for update
+      `
+      const existing = existingRows[0]
+      if (!existing) return null
+      const previous = normalizeReport(existing)
+
+      const rows = await tx<ReportRow[]>`
+        update reports
+        set geom = ST_SetSRID(ST_MakePoint(${point.lng}, ${point.lat}), 4326)::geography,
+            crime_type = ${body.crime_type}::crime_type,
+            stolen_item = ${body.stolen_item}::stolen_item,
+            modus = ${body.modus}::modus,
+            place_type = ${body.place_type}::place_type,
+            offenders = ${body.offenders}::offenders_count,
+            violence = ${body.violence}::violence_level,
+            occurred_on = ${body.occurred_on}::date,
+            time_band = ${body.time_band}::time_band,
+            denounced = ${body.denounced}::denounced_status,
+            status = ${body.status}::report_status,
+            admin_note = ${body.admin_note},
+            updated_by = ${session.admin_id}::uuid
+        where id = ${idParsed.data}::uuid
+        returning
+          id,
+          st_y(geom::geometry) as lat,
+          st_x(geom::geometry) as lng,
+          crime_type::text as crime_type,
+          stolen_item::text as stolen_item,
+          modus::text as modus,
+          place_type::text as place_type,
+          offenders::text as offenders,
+          violence::text as violence,
+          occurred_on,
+          time_band::text as time_band,
+          denounced::text as denounced,
+          source::text as source,
+          source_url,
+          status::text as status,
+          confirmations,
+          flags,
+          admin_note,
+          created_at
+      `
+      const row = rows[0]
+      if (!row) return null
+      const next = normalizeReport(row)
+      await insertAudit(tx, {
+        actor: session.admin_id,
+        action: 'update',
+        tableName: 'reports',
+        recordId: row.id,
+        oldData: editableSnapshot(previous),
+        newData: editableSnapshot(next),
+      })
+      return next
+    })
+
+    if (!updated) return c.json({ error: 'not_found' }, 404)
+    return c.json(updated)
   })
 
   app.post('/api/admin/reports/status', requireAdmin(deps), async (c) => {

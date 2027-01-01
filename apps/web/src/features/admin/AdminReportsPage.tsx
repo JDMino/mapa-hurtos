@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   CRIME_TYPES,
@@ -141,6 +142,12 @@ function ReportRow({
             {report.flags} {report.flags === 1 ? 'marca' : 'marcas'} · {report.confirmations}{' '}
             {report.confirmations === 1 ? 'confirmación' : 'confirmaciones'}
           </p>
+          <Link
+            to={`/admin/reportes/${report.id}`}
+            className="mt-1.5 inline-block text-xs font-medium text-sky-700 underline hover:text-sky-800 dark:text-sky-400 dark:hover:text-sky-300"
+          >
+            Editar reporte
+          </Link>
         </div>
       </div>
     </li>
