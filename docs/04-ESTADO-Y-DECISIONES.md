@@ -128,6 +128,7 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 * Verificación real: `npx vitest run apps/api/src/routes/adminReportEdit.test.ts apps/web/src/features/admin/adminApi.test.ts` 11/11, `npx vitest run tests/adminReports.db.test.ts` 2/2 y `npm run check` verde (check:docs, lint, typecheck, 38 archivos / 202 tests, build con `AdminReportEditMap` en chunk aparte).
 * Decisiones nuevas: ninguna. Cambios en esquema / variables / endpoints: endpoints nuevos `GET /api/admin/reports/:id` y `PUT /api/admin/reports/:id`; sin migraciones ni variables nuevas.
 * Pendientes o bloqueos: F8.10–F15; falta confirmación visual de la edición en `/admin/reportes/:id` (campos, nota, estado y mover ubicación en el mapa). Próximo paso: F8.10 [AGENTE] (eliminación lógica con "restaurar" y definitiva con doble confirmación), previo OK del usuario.
+* Cierre de sesión: árbol de trabajo limpio y sin secretos (`.env` ignorado y fuera del repo); `npm run check` verde y `git push origin main` sincroniza `origin/main` con `HEAD`.
 
 ### Sesión 01/01/2027 — OpenCode / Big Pickle (F8.8)
 
