@@ -1,0 +1,21 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { AdminAccessDeniedPage } from './AdminAccessDeniedPage.tsx'
+import { AdminGuard } from './AdminGuard.tsx'
+import { AdminHomePage } from './AdminHomePage.tsx'
+import { AdminLayout } from './AdminLayout.tsx'
+import { AdminLoginPage } from './AdminLoginPage.tsx'
+
+export default function AdminApp() {
+  return (
+    <Routes>
+      <Route path="login" element={<AdminLoginPage />} />
+      <Route path="denegado" element={<AdminAccessDeniedPage />} />
+      <Route element={<AdminGuard />}>
+        <Route element={<AdminLayout />}>
+          <Route index element={<AdminHomePage />} />
+          <Route path="*" element={<Navigate to="/admin/denegado" replace />} />
+        </Route>
+      </Route>
+    </Routes>
+  )
+}
