@@ -1,10 +1,10 @@
 import 'dotenv/config'
-import { createInterface } from 'node:readline/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { hash } from 'bcryptjs'
 import postgres from 'postgres'
 import { z } from 'zod'
+import { createPrompter } from './lib/prompt.mjs'
 
 const BCRYPT_ROUNDS = 12
 const MIN_PASSWORD_LENGTH = 12
@@ -54,82 +54,6 @@ export function validateAdminPassword(password, email = '') {
   return value
 }
 
-/** Lee líneas de stdin redirigido encolándolas para no perder las que llegan juntas. */
-function createPipedReader() {
-  const rl = createInterface({
-    input: process.stdin,
-    output: process.stderr,
-    terminal: false,
-  })
-  const lines = []
-  const waiters = []
-  rl.on('line', (line) => {
-    const waiter = waiters.shift()
-    if (waiter) waiter.resolve(line)
-    else lines.push(line)
-  })
-  rl.on('close', () => {
-    for (const waiter of waiters.splice(0)) {
-      waiter.reject(new Error('Entrada incompleta: se cerró stdin.'))
-    }
-  })
-  return {
-    question(prompt) {
-      process.stderr.write(prompt)
-      if (lines.length > 0) return Promise.resolve(lines.shift())
-      return new Promise((resolvePromise, reject) => {
-        waiters.push({ resolve: resolvePromise, reject })
-      })
-    },
-    close() {
-      rl.close()
-    },
-  }
-}
-
-/** Oculta la contraseña con '*' cuando la terminal soporta raw mode. */
-async function promptPassword(prompt) {
-  const input = process.stdin
-  process.stderr.write(prompt)
-  return new Promise((resolvePromise, reject) => {
-    let value = ''
-    const cleanup = () => {
-      input.removeListener('data', onData)
-      input.setRawMode(false)
-      input.pause()
-    }
-    const onData = (chunk) => {
-      for (const ch of chunk.toString('utf8')) {
-        if (ch === '\r' || ch === '\n') {
-          cleanup()
-          process.stderr.write('\n')
-          resolvePromise(value)
-          return
-        }
-        if (ch === '\u0003') {
-          cleanup()
-          process.stderr.write('\n')
-          reject(new Error('Cancelado por el usuario.'))
-          return
-        }
-        if (ch === '\u007f' || ch === '\b') {
-          if (value.length > 0) {
-            value = value.slice(0, -1)
-            process.stderr.write('\b \b')
-          }
-          continue
-        }
-        if (ch < ' ') continue
-        value += ch
-        process.stderr.write('*')
-      }
-    }
-    input.setRawMode(true)
-    input.resume()
-    input.on('data', onData)
-  })
-}
-
 export async function main() {
   if (process.argv.includes('--help')) {
     usage()
@@ -145,29 +69,15 @@ export async function main() {
   }
 
   process.stderr.write('Creación del único administrador del panel.\n')
-  const useRawMode = Boolean(process.stdin.isTTY && typeof process.stdin.setRawMode === 'function')
-  let reader
-  if (useRawMode) {
-    const rl = createInterface({
-      input: process.stdin,
-      output: process.stderr,
-      terminal: true,
-    })
-    reader = { question: (prompt) => rl.question(prompt), close: () => rl.close() }
-  } else {
-    reader = createPipedReader()
-  }
+  const prompter = createPrompter()
 
   let email
   let password
   try {
-    email = validateAdminEmail(await reader.question('Email del admin: '))
-    if (useRawMode) reader.close()
-    const readSecret = useRawMode
-      ? promptPassword
-      : (prompt) => reader.question(prompt)
-    password = validateAdminPassword(await readSecret('Contraseña: '), email)
-    const repeat = await readSecret('Repetí la contraseña: ')
+    email = validateAdminEmail(await prompter.question('Email del admin: '))
+    prompter.closeTextInput()
+    password = validateAdminPassword(await prompter.password('Contraseña: '), email)
+    const repeat = await prompter.password('Repetí la contraseña: ')
     if (password !== repeat) {
       throw new Error('Las contraseñas no coinciden.')
     }
@@ -176,7 +86,7 @@ export async function main() {
     process.exitCode = 1
     return
   } finally {
-    reader.close()
+    prompter.close()
   }
 
   const sql = postgres(connectionString, { max: 1, onnotice: () => {} })

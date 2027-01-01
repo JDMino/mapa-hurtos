@@ -10,7 +10,7 @@ build/
 .env
 .env.*
 !.env.example
-admin-mfa-qr.png
+admin-mfa-*.png
 
 # Logs and caches
 *.log

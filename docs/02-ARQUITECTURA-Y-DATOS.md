@@ -77,7 +77,7 @@ Scripts raíz esperados: `dev` (web + api), `check`, `lint`, `typecheck`, `test`
 | `DATABASE_URL_OWNER_TEST` | Conexión a base de pruebas con rol `mapa_owner` (migraciones/reset de test) |
 | `HASH_PEPPER` | Pepper del hash de IP (aleatorio largo) |
 | `SESSION_SECRET` | Firma/derivación de sesión |
-| `TOTP_ENC_KEY` | Clave para cifrar el secreto TOTP en la base (32 bytes en base64) |
+| `TOTP_ENC_KEY` | Secreto para cifrar el secreto TOTP en la base (valor aleatorio largo; la app deriva una clave AES-256 internamente) |
 | `TURNSTILE_SECRET` / `VITE_TURNSTILE_SITEKEY` | En local: claves de prueba de Cloudflare |
 | `VITE_MAPTILER_KEY` | Clave de MapTiler |
 | `INTERNAL_JOB_KEY` | Protege `/api/internal/purge` |
