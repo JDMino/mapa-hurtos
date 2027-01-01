@@ -1,4 +1,15 @@
-import type { CrimeType, ReportSource } from '@mapa/shared'
+import type {
+  CrimeType,
+  DenouncedStatus,
+  Modus,
+  OffendersCount,
+  PlaceType,
+  ReportSource,
+  ReportStatus,
+  StolenItem,
+  TimeBand,
+  ViolenceLevel,
+} from '@mapa/shared'
 
 export type AdminMe = {
   id: string
@@ -16,6 +27,35 @@ export type AdminStats = {
   by_type: Array<{ crime_type: CrimeType; count: number }>
   by_source: Array<{ source: ReportSource; count: number }>
 }
+
+export type AdminReport = {
+  id: string
+  lat: number
+  lng: number
+  crime_type: CrimeType
+  stolen_item: StolenItem
+  modus: Modus
+  place_type: PlaceType
+  offenders: OffendersCount
+  violence: ViolenceLevel
+  occurred_on: string
+  time_band: TimeBand
+  denounced: DenouncedStatus
+  source: ReportSource
+  source_url: string | null
+  status: ReportStatus
+  confirmations: number
+  flags: number
+  admin_note: string | null
+  created_at: string
+}
+
+export type AdminReportsResponse = {
+  items: AdminReport[]
+  count: number
+}
+
+export type ModerationStatus = 'visible' | 'hidden' | 'deleted'
 
 export class AdminApiError extends Error {
   status: number
@@ -61,6 +101,27 @@ export function getAdminMe(): Promise<AdminMe> {
 
 export function getAdminStats(signal?: AbortSignal): Promise<AdminStats> {
   return request<AdminStats>('/api/admin/stats', signal ? { signal } : undefined)
+}
+
+export function getAdminReports(
+  status: ReportStatus,
+  signal?: AbortSignal,
+): Promise<AdminReportsResponse> {
+  const params = new URLSearchParams({ status })
+  return request<AdminReportsResponse>(
+    `/api/admin/reports?${params.toString()}`,
+    signal ? { signal } : undefined,
+  )
+}
+
+export function updateAdminReportsStatus(
+  ids: string[],
+  status: ModerationStatus,
+): Promise<{ updated: number; ids: string[] }> {
+  return request<{ updated: number; ids: string[] }>('/api/admin/reports/status', {
+    method: 'POST',
+    body: JSON.stringify({ ids, status }),
+  })
 }
 
 export function adminLogin(input: { email: string; password: string }) {
