@@ -19,7 +19,7 @@ import {
 } from './adminApi.ts'
 import { useAdminPendingReports } from './useAdminPendingReports.ts'
 
-const AdminPendingMap = lazy(() => import('./AdminPendingMap.tsx'))
+const AdminReportsMap = lazy(() => import('./AdminReportsMap.tsx'))
 
 const dateFormatter = new Intl.DateTimeFormat('es-AR', {
   day: '2-digit',
@@ -336,9 +336,10 @@ export function AdminPendingPage() {
                   </p>
                 }
               >
-                <AdminPendingMap
+                <AdminReportsMap
                   reports={reports}
-                  selectedId={activeId}
+                  selectedIds={activeId ? [activeId] : []}
+                  focusId={activeId}
                   onSelect={(id) => setActiveId(id)}
                   className="h-80 w-full lg:h-[30rem]"
                 />

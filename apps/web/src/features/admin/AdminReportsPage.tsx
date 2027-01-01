@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { lazy, Suspense, useMemo, useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   CRIME_TYPES,
@@ -22,6 +22,8 @@ import {
   type ModerationStatus,
 } from './adminApi.ts'
 import { useAdminReports } from './useAdminReports.ts'
+
+const AdminReportsMap = lazy(() => import('./AdminReportsMap.tsx'))
 
 const PAGE_SIZE = 20
 
@@ -151,6 +153,8 @@ export function AdminReportsPage() {
   const [page, setPage] = useState(1)
   const [filterError, setFilterError] = useState<string | null>(null)
   const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [showMap, setShowMap] = useState(false)
+  const [focusId, setFocusId] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const queryClient = useQueryClient()
@@ -175,6 +179,7 @@ export function AdminReportsPage() {
       setMessage(successMessage(variables.status, result.updated))
       setActionError(null)
       setSelected(new Set())
+      setFocusId(null)
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['admin', 'reports'] }),
         queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] }),
@@ -186,7 +191,11 @@ export function AdminReportsPage() {
     },
   })
 
-  const reports = data?.items ?? []
+  const reports = useMemo(() => data?.items ?? [], [data])
+  const selectedIds = useMemo(
+    () => reports.filter((report) => selected.has(report.id)).map((report) => report.id),
+    [reports, selected],
+  )
   const allSelected =
     reports.length > 0 && reports.every((report) => selected.has(report.id))
   const busy = mutation.isPending
@@ -201,6 +210,8 @@ export function AdminReportsPage() {
     setApplied(draft)
     setPage(1)
     setSelected(new Set())
+    setShowMap(false)
+    setFocusId(null)
     setMessage(null)
     setActionError(null)
   }
@@ -211,6 +222,8 @@ export function AdminReportsPage() {
     setPage(1)
     setFilterError(null)
     setSelected(new Set())
+    setShowMap(false)
+    setFocusId(null)
     setMessage(null)
     setActionError(null)
   }
@@ -218,19 +231,46 @@ export function AdminReportsPage() {
   function goToPage(nextPage: number) {
     setPage(nextPage)
     setSelected(new Set())
+    setShowMap(false)
+    setFocusId(null)
   }
 
   function toggle(id: string) {
+    const willSelect = !selected.has(id)
     setSelected((previous) => {
       const next = new Set(previous)
       if (next.has(id)) next.delete(id)
       else next.add(id)
       return next
     })
+    if (showMap && willSelect) setFocusId(id)
   }
 
   function toggleAll() {
-    setSelected(allSelected ? new Set() : new Set(reports.map((report) => report.id)))
+    if (allSelected) {
+      setSelected(new Set())
+      setFocusId(null)
+      return
+    }
+    const ids = reports.map((report) => report.id)
+    setSelected(new Set(ids))
+    if (showMap) setFocusId(ids[0] ?? null)
+  }
+
+  function openMap() {
+    if (reports.length === 0) return
+    setFocusId(selectedIds[0] ?? reports[0]?.id ?? null)
+    setShowMap(true)
+  }
+
+  function selectFromMap(id: string) {
+    setSelected((previous) => {
+      if (previous.has(id)) return previous
+      const next = new Set(previous)
+      next.add(id)
+      return next
+    })
+    setFocusId(id)
   }
 
   function runAction(ids: string[], status: ModerationStatus) {
@@ -466,6 +506,13 @@ export function AdminReportsPage() {
                 </span>
                 <button
                   type="button"
+                  onClick={openMap}
+                  className="rounded-md bg-slate-100 px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                >
+                  Ver en mapa
+                </button>
+                <button
+                  type="button"
                   disabled={busy}
                   onClick={() => runAction([...selected], 'visible')}
                   className="rounded-md bg-emerald-700 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-emerald-600 dark:hover:bg-emerald-500"
@@ -491,6 +538,45 @@ export function AdminReportsPage() {
               </div>
             ) : null}
           </div>
+
+          {showMap && reports.length > 0 ? (
+            <section className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-2 dark:border-slate-800">
+                <p className="text-xs text-slate-600 dark:text-slate-300">
+                  Mapa de los reportes de esta página
+                  {selectedIds.length > 0
+                    ? ` · ${selectedIds.length} ${selectedIds.length === 1 ? 'seleccionado' : 'seleccionados'}`
+                    : ''}
+                  . Tocá un punto para tildar el reporte.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowMap(false)}
+                  className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                >
+                  Ocultar mapa
+                </button>
+              </div>
+              <Suspense
+                fallback={
+                  <p
+                    role="status"
+                    className="grid h-80 w-full place-items-center text-sm text-slate-600 dark:text-slate-300"
+                  >
+                    Cargando mapa…
+                  </p>
+                }
+              >
+                <AdminReportsMap
+                  reports={reports}
+                  selectedIds={selectedIds}
+                  focusId={focusId}
+                  onSelect={selectFromMap}
+                  className="h-80 w-full"
+                />
+              </Suspense>
+            </section>
+          ) : null}
 
           <ul className="space-y-2">
             {reports.map((report) => (

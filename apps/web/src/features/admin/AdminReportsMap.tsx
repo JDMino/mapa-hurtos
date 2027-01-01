@@ -16,20 +16,21 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 
 setWorkerUrl(maplibreWorkerUrl)
 
-const SOURCE_ID = 'admin-pending-reports'
-const LAYER_ID = 'admin-pending-points'
+const SOURCE_ID = 'admin-reports-map-source'
+const LAYER_ID = 'admin-reports-map-points'
 const BOUNDS_MARGIN = 0.01
 const { minLng, minLat, maxLng, maxLat } = GRAN_RESISTENCIA_BBOX
 
-type PendingPointProperties = {
+type MapPointProperties = {
   id: string
   crime_type: string
   selected: boolean
 }
 
-type PendingPoints = FeatureCollection<Point, PendingPointProperties>
+type MapPoints = FeatureCollection<Point, MapPointProperties>
 
-function toGeoJson(reports: AdminReport[], selectedId: string | null): PendingPoints {
+function toGeoJson(reports: AdminReport[], selectedIds: string[]): MapPoints {
+  const selected = new Set(selectedIds)
   return {
     type: 'FeatureCollection',
     features: reports.map((report) => ({
@@ -37,7 +38,7 @@ function toGeoJson(reports: AdminReport[], selectedId: string | null): PendingPo
       properties: {
         id: report.id,
         crime_type: report.crime_type,
-        selected: report.id === selectedId,
+        selected: selected.has(report.id),
       },
       geometry: {
         type: 'Point',
@@ -64,23 +65,42 @@ const pointPaint: CircleLayerSpecification['paint'] = {
   'circle-opacity': 0.95,
 }
 
-type AdminPendingMapProps = {
+function centerOnReport(
+  map: MapLibreMap,
+  reports: AdminReport[],
+  focusId: string | null,
+): void {
+  if (!focusId) return
+  const report = reports.find((item) => item.id === focusId)
+  if (!report) return
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  map.easeTo({
+    center: [report.lng, report.lat],
+    zoom: Math.max(map.getZoom(), 15),
+    duration: reducedMotion ? 0 : 500,
+  })
+}
+
+type AdminReportsMapProps = {
   reports: AdminReport[]
-  selectedId: string | null
+  selectedIds: string[]
+  focusId?: string | null
   onSelect: (id: string) => void
   className?: string
 }
 
-export default function AdminPendingMap({
+export default function AdminReportsMap({
   reports,
-  selectedId,
+  selectedIds,
+  focusId = null,
   onSelect,
   className,
-}: AdminPendingMapProps) {
+}: AdminReportsMapProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const reportsRef = useRef(reports)
-  const selectedIdRef = useRef(selectedId)
+  const selectedIdsRef = useRef(selectedIds)
+  const focusIdRef = useRef(focusId)
   const onSelectRef = useRef(onSelect)
 
   useEffect(() => {
@@ -88,8 +108,12 @@ export default function AdminPendingMap({
   }, [reports])
 
   useEffect(() => {
-    selectedIdRef.current = selectedId
-  }, [selectedId])
+    selectedIdsRef.current = selectedIds
+  }, [selectedIds])
+
+  useEffect(() => {
+    focusIdRef.current = focusId
+  }, [focusId])
 
   useEffect(() => {
     onSelectRef.current = onSelect
@@ -126,7 +150,7 @@ export default function AdminPendingMap({
       mapRef.current = map
       map.addSource(SOURCE_ID, {
         type: 'geojson',
-        data: toGeoJson(reportsRef.current, selectedIdRef.current),
+        data: toGeoJson(reportsRef.current, selectedIdsRef.current),
       })
       map.addLayer({
         id: LAYER_ID,
@@ -147,6 +171,7 @@ export default function AdminPendingMap({
       map.on('mouseleave', LAYER_ID, () => {
         map.getCanvas().style.cursor = ''
       })
+      centerOnReport(map, reportsRef.current, focusIdRef.current)
     })
 
     return () => {
@@ -159,21 +184,14 @@ export default function AdminPendingMap({
     const map = mapRef.current
     if (!map || !map.isStyleLoaded()) return
     const source = map.getSource(SOURCE_ID) as GeoJSONSource | undefined
-    source?.setData(toGeoJson(reports, selectedId))
-  }, [reports, selectedId])
+    source?.setData(toGeoJson(reports, selectedIds))
+  }, [reports, selectedIds])
 
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !selectedId) return
-    const report = reports.find((item) => item.id === selectedId)
-    if (!report) return
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    map.easeTo({
-      center: [report.lng, report.lat],
-      zoom: Math.max(map.getZoom(), 15),
-      duration: reducedMotion ? 0 : 500,
-    })
-  }, [selectedId, reports])
+    if (!map) return
+    centerOnReport(map, reports, focusId)
+  }, [focusId, reports])
 
   if (!mapTilerKey) {
     return (
@@ -190,7 +208,7 @@ export default function AdminPendingMap({
       ref={containerRef}
       className={className ?? 'h-80 w-full'}
       role="region"
-      aria-label="Mapa de reportes pendientes"
+      aria-label="Mapa de reportes"
     />
   )
 }
