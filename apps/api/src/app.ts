@@ -8,6 +8,7 @@ import {
 } from './lib/middleware.ts'
 import { registerAdminAuthRoutes } from './routes/admin/auth.ts'
 import { registerAdminMfaRoutes } from './routes/admin/mfa.ts'
+import { registerAdminStatsRoutes } from './routes/admin/stats.ts'
 import { registerPublicRoutes } from './routes/public.ts'
 import { registerTakedownRoutes } from './routes/takedowns.ts'
 import { registerVoteRoutes } from './routes/votes.ts'
@@ -52,6 +53,7 @@ export function createApp(options: AppOptions = {}) {
   registerTakedownRoutes(app, routeDeps)
   registerAdminAuthRoutes(app, routeDeps)
   registerAdminMfaRoutes(app, routeDeps)
+  registerAdminStatsRoutes(app, routeDeps)
 
   return app
 }

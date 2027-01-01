@@ -1,8 +1,20 @@
+import type { CrimeType, ReportSource } from '@mapa/shared'
+
 export type AdminMe = {
   id: string
   email: string
   mfa_enabled: boolean
   mfa_passed: boolean
+}
+
+export type AdminStats = {
+  total_reports: number
+  reports_last_24h: number
+  pending_reports: number
+  flagged_reports: number
+  open_takedowns: number
+  by_type: Array<{ crime_type: CrimeType; count: number }>
+  by_source: Array<{ source: ReportSource; count: number }>
 }
 
 export class AdminApiError extends Error {
@@ -45,6 +57,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function getAdminMe(): Promise<AdminMe> {
   return request<AdminMe>('/api/admin/me')
+}
+
+export function getAdminStats(signal?: AbortSignal): Promise<AdminStats> {
+  return request<AdminStats>('/api/admin/stats', signal ? { signal } : undefined)
 }
 
 export function adminLogin(input: { email: string; password: string }) {

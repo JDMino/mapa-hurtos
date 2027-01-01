@@ -176,7 +176,7 @@
 * [x] **F8.3 [AGENTE] Script `scripts/admin-create.mjs`** (pide email y contraseña por prompt de terminal; valida fortaleza; guarda el hash).
 * [x] **F8.4 [TUTORIAL] Crear el administrador y activar el MFA.** El usuario corre `npm run admin:create` **en su propia terminal** (el agente no puede teclear contraseñas), entra a `/admin/login`, escanea el QR con su app autenticadora y confirma un código. Guardar un **código de respaldo** / la clave en el gestor de contraseñas.
 * [x] **F8.5 [AGENTE] Rutas protegidas del front:** guardas, redirección al login, pantalla de acceso denegado, `noindex`.
-* [ ] **F8.6 [AGENTE] Dashboard** (`GET /api/admin/stats`): totales, últimas 24 h, pendientes, marcados, bajas abiertas, desglose por tipo y fuente.
+* [x] **F8.6 [AGENTE] Dashboard** (`GET /api/admin/stats`): totales, últimas 24 h, pendientes, marcados, bajas abiertas, desglose por tipo y fuente.
 * [ ] **F8.7 [AGENTE] Cola de moderación:** lista de `pending` con vista en mapa; aprobar / ocultar / eliminar; acciones en lote.
 * [ ] **F8.8 [AGENTE] Listado de reportes:** filtros (estado, tipo, fecha, fuente), búsqueda por ID, paginación, selección múltiple.
 * [ ] **F8.9 [AGENTE] Edición de reporte:** campos de catálogo, estado, nota interna y **mover la ubicación** en el mapa (con snap).
