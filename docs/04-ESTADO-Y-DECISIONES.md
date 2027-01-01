@@ -124,8 +124,9 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 * El usuario reportó que al ingresar el código MFA en `/admin/login` recibía "El MFA no está activado todavía" y el código no funcionaba.
 * Diagnóstico (solo lectura, sin exponer secretos): la tabla `admin_users` tiene 1 fila con `totp_enabled = true` y `totp_secret_enc` con formato válido, pero el secreto no se descifra con la `TOTP_ENC_KEY` actual; `.env` se modificó después de `mfa_confirm` (auditoría). El secreto quedó cifrado con una clave anterior: hay que re-enrolar con `npm run admin:mfa-recover -- --reset` (TUTORIAL) o restaurar la `TOTP_ENC_KEY` anterior.
 * Fix: la API ahora devuelve `mfa_unavailable` (500) cuando el secreto existe pero no se descifra, en lugar de `mfa_not_enrolled`; `AdminLoginPage` muestra un mensaje específico indicando re-enrolar con `admin:mfa-recover -- --reset`. Test nuevo en `adminMfa.test.ts` para secreto cifrado con otra clave.
-* Verificación: `npx vitest run apps/api/src/routes/adminMfa.test.ts` 6/6 y `npm run check` verde.
-* Pendiente: el usuario debe re-enrolar el MFA con el tutorial; no avanzar a F8.6 hasta confirmar.
+* Segundo reporte del usuario al correr el tutorial: en la terminal TTY de Windows la contraseña se mostraba duplicada (eco de readline + `*`) y el prompt siguiente (`RESET`) quedaba trabado. Causa: `createPrompter` mantenía un readline `terminal: true` abierto mientras `promptPassword` hacía su propio raw mode y pausaba stdin. Se reescribió `scripts/lib/prompt.mjs` en TTY con un lector raw propio que maneja preguntas normales y contraseñas ocultas en secuencia (y mantiene el modo piped para tests/automatización); nuevo `tests/prompt.test.mjs` (3).
+* Verificación: `npx vitest run tests/prompt.test.mjs tests/adminCreate.test.mjs tests/adminMfaRecover.test.mjs` 12/12, `npx vitest run apps/api/src/routes/adminMfa.test.ts` 6/6 y `npm run check` verde (check:docs, lint, typecheck, 32 archivos / 181 tests, build).
+* Pendiente: el usuario debe re-enrolar el MFA con el tutorial; no avanzar a F8.6 hasta confirmar. La contraseña del admin quedó visible en la captura del usuario: se recomienda cambiarla apenas esté disponible el cambio de contraseña (F8.16) o antes si se agrega un script local.
 
 ### Sesión 31/12/2026 — OpenCode / Big Pickle (F8.5)
 
