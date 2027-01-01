@@ -119,6 +119,14 @@ Pasos hechos: F0.1, F0.2, F0.4, F0.5, F0.8, F0.9, F0.10 (F0.3, F0.6 y F0.7 no ap
 
 ## 8\. Registro de sesiones
 
+### Sesión 31/12/2026 — OpenCode / Big Pickle (diagnóstico MFA tras F8.5)
+
+* El usuario reportó que al ingresar el código MFA en `/admin/login` recibía "El MFA no está activado todavía" y el código no funcionaba.
+* Diagnóstico (solo lectura, sin exponer secretos): la tabla `admin_users` tiene 1 fila con `totp_enabled = true` y `totp_secret_enc` con formato válido, pero el secreto no se descifra con la `TOTP_ENC_KEY` actual; `.env` se modificó después de `mfa_confirm` (auditoría). El secreto quedó cifrado con una clave anterior: hay que re-enrolar con `npm run admin:mfa-recover -- --reset` (TUTORIAL) o restaurar la `TOTP_ENC_KEY` anterior.
+* Fix: la API ahora devuelve `mfa_unavailable` (500) cuando el secreto existe pero no se descifra, en lugar de `mfa_not_enrolled`; `AdminLoginPage` muestra un mensaje específico indicando re-enrolar con `admin:mfa-recover -- --reset`. Test nuevo en `adminMfa.test.ts` para secreto cifrado con otra clave.
+* Verificación: `npx vitest run apps/api/src/routes/adminMfa.test.ts` 6/6 y `npm run check` verde.
+* Pendiente: el usuario debe re-enrolar el MFA con el tutorial; no avanzar a F8.6 hasta confirmar.
+
 ### Sesión 31/12/2026 — OpenCode / Big Pickle (F8.5)
 
 * El usuario levantó el freno y dio OK explícito para avanzar con F8.5.

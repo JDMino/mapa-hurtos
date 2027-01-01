@@ -85,13 +85,13 @@ function makeState(): FakeDbState {
   }
 }
 
-function makeApp(state: FakeDbState) {
+function makeApp(state: FakeDbState, totpEncKey = encKey) {
   return createApp({
     appOrigin: origin,
     db: makeFakeDb(state),
     hashPepper: pepper,
     sessionSecret: secret,
-    totpEncKey: encKey,
+    totpEncKey,
     secureCookie: false,
   })
 }
@@ -213,6 +213,25 @@ describe('MFA TOTP de admin (F8.2)', () => {
     expect(state.sessions[1]!.mfa_passed).toBe(true)
     expect(state.auditRows.at(-1)?.[1]).toBe('mfa_verify')
     expect((await postMfa(app, 'verify', { code }, loginCookie)).status).toBe(200)
+  })
+
+  it('distingue el secreto indescifrable (clave actual distinta) de MFA no enrolado', async () => {
+    const state = makeState()
+    const app = makeApp(state)
+    const cookie = addSession(state)
+    const enrolled = (await (await postMfa(app, 'enroll', undefined, cookie)).json()) as {
+      secret: string
+    }
+    const code = await generate({ secret: enrolled.secret })
+    const confirm = await postMfa(app, 'confirm', { code }, cookie)
+    expect(confirm.status).toBe(200)
+
+    const partialCookie = addSession(state)
+    const otherKeyApp = makeApp(state, 'otra-clave-de-cifrado-distinta-a-la-anterior')
+    const res = await postMfa(otherKeyApp, 'verify', { code }, partialCookie)
+    expect(res.status).toBe(500)
+    expect(await res.json()).toEqual({ error: 'mfa_unavailable' })
+    expect(state.sessions[1]!.mfa_passed).toBe(false)
   })
 
   it('limita los intentos de código por huella', async () => {

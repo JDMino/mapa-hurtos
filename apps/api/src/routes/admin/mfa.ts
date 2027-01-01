@@ -94,8 +94,9 @@ export function registerAdminMfaRoutes(app: Hono, deps: AdminMfaDeps = {}) {
     `
     const user = rows[0]
     if (user?.totp_enabled) return c.json({ error: 'mfa_already_enabled' }, 409)
-    const secret = user?.totp_secret_enc ? openTotpSecret(user.totp_secret_enc, deps.totpEncKey) : null
-    if (!secret) return c.json({ error: 'mfa_not_enrolled' }, 403)
+    if (!user?.totp_secret_enc) return c.json({ error: 'mfa_not_enrolled' }, 403)
+    const secret = openTotpSecret(user.totp_secret_enc, deps.totpEncKey)
+    if (!secret) return c.json({ error: 'mfa_unavailable' }, 500)
 
     if (!(await isValidTotpCode(secret, parsed.data.code))) {
       await dbClient`insert into auth_attempts (hash) values (${limit.hash})`
@@ -137,10 +138,11 @@ export function registerAdminMfaRoutes(app: Hono, deps: AdminMfaDeps = {}) {
       select totp_secret_enc, totp_enabled from admin_users where id = ${session.admin_id}::uuid limit 1
     `
     const user = rows[0]
-    const secret = user?.totp_enabled && user.totp_secret_enc
-      ? openTotpSecret(user.totp_secret_enc, deps.totpEncKey)
-      : null
-    if (!secret) return c.json({ error: 'mfa_not_enrolled' }, 403)
+    if (!user?.totp_enabled || !user.totp_secret_enc) {
+      return c.json({ error: 'mfa_not_enrolled' }, 403)
+    }
+    const secret = openTotpSecret(user.totp_secret_enc, deps.totpEncKey)
+    if (!secret) return c.json({ error: 'mfa_unavailable' }, 500)
 
     if (!(await isValidTotpCode(secret, parsed.data.code))) {
       await dbClient`insert into auth_attempts (hash) values (${limit.hash})`

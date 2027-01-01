@@ -26,7 +26,10 @@ function mfaErrorMessage(error: unknown): string {
     return 'Demasiados intentos. Esperá unos minutos y volvé a intentar.'
   }
   if (error.code === 'mfa_not_enrolled') {
-    return 'El MFA no está activado todavía. Seguí el paso de activación indicado en la documentación.'
+    return 'El MFA todavía no está activado. Activá el MFA antes de ingresar el código.'
+  }
+  if (error.code === 'mfa_unavailable') {
+    return 'No se pudo validar el MFA con la clave actual. Re-enrolá el MFA con "npm run admin:mfa-recover -- --reset" y escaneá el QR nuevo.'
   }
   return 'No se pudo verificar el código. Probá de nuevo.'
 }
