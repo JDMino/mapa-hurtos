@@ -156,6 +156,13 @@ export const REPORT_SOURCE_LABELS: Record<ReportSource, string> = {
   press: 'Prensa',
 }
 
+export const REPORT_STATUS_LABELS: Record<ReportStatus, string> = {
+  visible: 'Visible',
+  pending: 'Pendiente',
+  hidden: 'Oculto',
+  deleted: 'Eliminado',
+}
+
 export const TAKEDOWN_REASON_LABELS: Record<TakedownReason, string> = {
   datos_incorrectos: 'Datos incorrectos',
   ubicacion_afecta_vivienda: 'La ubicación afecta una vivienda',

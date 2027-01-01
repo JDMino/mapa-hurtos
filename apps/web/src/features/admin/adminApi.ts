@@ -52,7 +52,21 @@ export type AdminReport = {
 
 export type AdminReportsResponse = {
   items: AdminReport[]
-  count: number
+  total: number
+  page: number
+  pageSize: number
+  totalPages: number
+}
+
+export type AdminReportsQuery = {
+  status?: ReportStatus
+  tipo?: CrimeType
+  source?: ReportSource
+  from?: string
+  to?: string
+  q?: string
+  page?: number
+  pageSize?: number
 }
 
 export type ModerationStatus = 'visible' | 'hidden' | 'deleted'
@@ -103,11 +117,24 @@ export function getAdminStats(signal?: AbortSignal): Promise<AdminStats> {
   return request<AdminStats>('/api/admin/stats', signal ? { signal } : undefined)
 }
 
+export function buildAdminReportsSearchParams(query: AdminReportsQuery): URLSearchParams {
+  const params = new URLSearchParams()
+  if (query.status) params.set('status', query.status)
+  if (query.tipo) params.set('tipo', query.tipo)
+  if (query.source) params.set('source', query.source)
+  if (query.from) params.set('from', query.from)
+  if (query.to) params.set('to', query.to)
+  if (query.q?.trim()) params.set('q', query.q.trim())
+  if (query.page !== undefined) params.set('page', String(query.page))
+  if (query.pageSize !== undefined) params.set('pageSize', String(query.pageSize))
+  return params
+}
+
 export function getAdminReports(
-  status: ReportStatus,
+  query: AdminReportsQuery,
   signal?: AbortSignal,
 ): Promise<AdminReportsResponse> {
-  const params = new URLSearchParams({ status })
+  const params = buildAdminReportsSearchParams(query)
   return request<AdminReportsResponse>(
     `/api/admin/reports?${params.toString()}`,
     signal ? { signal } : undefined,

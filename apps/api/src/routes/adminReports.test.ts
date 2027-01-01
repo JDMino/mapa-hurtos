@@ -9,6 +9,7 @@ const adminId = '11111111-1111-4111-8111-111111111111'
 const sessionId = '33333333-3333-4333-8333-333333333333'
 const reportIdA = '44444444-4444-4444-8444-444444444444'
 const reportIdB = '55555555-5555-4555-8555-555555555555'
+const reportIdC = '66666666-6666-4666-8666-666666666666'
 const email = 'admin@ejemplo.com'
 const token = 'token-de-prueba-de-moderacion-largo-1234567890'
 const cookie = `mapa_admin_session=${token}`
@@ -120,7 +121,7 @@ function makeState(): FakeDbState {
         created_at: '2026-12-30T02:00:00.000Z',
       },
       {
-        id: '66666666-6666-4666-8666-666666666666',
+        id: reportIdC,
         lat: -27.45,
         lng: -58.97,
         crime_type: 'vehiculo',
@@ -144,6 +145,23 @@ function makeState(): FakeDbState {
     audit: [],
     queries: [],
   }
+}
+
+function filterReports(reports: ReportRow[], values: unknown[]): ReportRow[] {
+  const status = values[0] as string | null
+  const crimeType = values[2] as string | null
+  const source = values[4] as string | null
+  const from = values[6] as string | null
+  const to = values[8] as string | null
+  const search = values[10] as string | null
+  return reports
+    .filter((r) => status === null || r.status === status)
+    .filter((r) => crimeType === null || r.crime_type === crimeType)
+    .filter((r) => source === null || r.source === source)
+    .filter((r) => from === null || r.occurred_on >= from)
+    .filter((r) => to === null || r.occurred_on <= to)
+    .filter((r) => search === null || r.id.toLowerCase().includes(search))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id))
 }
 
 function makeFakeDb(state: FakeDbState) {
@@ -183,13 +201,14 @@ function makeFakeDb(state: FakeDbState) {
       })
       return Promise.resolve([])
     }
-    if (query.includes('from reports where')) {
-      const requestedStatus = values[0] as string | null
-      return Promise.resolve(
-        state.reports
-          .filter((r) => requestedStatus === null || r.status === requestedStatus)
-          .sort((a, b) => b.created_at.localeCompare(a.created_at)),
-      )
+    if (query.startsWith('select count(*)::int as total from reports')) {
+      return Promise.resolve([{ total: filterReports(state.reports, values).length }])
+    }
+    if (query.startsWith('select id, st_y(') && query.includes('from reports')) {
+      const filtered = filterReports(state.reports, values)
+      const limit = values[12] as number
+      const offset = values[13] as number
+      return Promise.resolve(filtered.slice(offset, offset + limit))
     }
     return Promise.resolve([])
   }) as never
@@ -207,7 +226,11 @@ function makeApp(state: FakeDbState) {
   })
 }
 
-function listReports(app: ReturnType<typeof createApp>, query = '?status=pending', cookieValue?: string) {
+function listReports(
+  app: ReturnType<typeof createApp>,
+  query = '?status=pending&pageSize=100',
+  cookieValue?: string,
+) {
   const headers: Record<string, string> = {}
   if (cookieValue) headers.cookie = cookieValue
   return app.request(`/api/admin/reports${query}`, { headers })
@@ -225,7 +248,15 @@ function updateStatuses(
   })
 }
 
-describe('cola de moderación admin (F8.7)', () => {
+type ListBody = {
+  items: Array<Record<string, unknown>>
+  total: number
+  page: number
+  pageSize: number
+  totalPages: number
+}
+
+describe('listado y moderación admin de reportes (F8.7/F8.8)', () => {
   it('exige sesión y MFA completo para listar y moderar', async () => {
     const state = makeState()
     const app = makeApp(state)
@@ -251,14 +282,14 @@ describe('cola de moderación admin (F8.7)', () => {
     expect(state.reports.find((r) => r.id === reportIdA)?.status).toBe('pending')
   })
 
-  it('lista solo los reportes del estado pedido con ubicación y sin campos internos', async () => {
+  it('lista por estado con ubicación, paginación y sin campos internos', async () => {
     const state = makeState()
     const app = makeApp(state)
 
-    const res = await listReports(app, '?status=pending', cookie)
+    const res = await listReports(app, '?status=pending&pageSize=100', cookie)
     expect(res.status).toBe(200)
-    const body = (await res.json()) as { items: Array<Record<string, unknown>>; count: number }
-    expect(body.count).toBe(2)
+    const body = (await res.json()) as ListBody
+    expect(body).toMatchObject({ total: 2, page: 1, pageSize: 100, totalPages: 1 })
     expect(body.items.map((item) => item.id)).toEqual([reportIdA, reportIdB])
     expect(body.items[0]).toMatchObject({
       id: reportIdA,
@@ -273,9 +304,73 @@ describe('cola de moderación admin (F8.7)', () => {
     expect(raw).not.toContain('reporter_hash')
     expect(raw).not.toContain(email)
 
-    const invalid = await listReports(app, '?status=otro', cookie)
-    expect(invalid.status).toBe(400)
-    expect(await invalid.json()).toEqual({ error: 'invalid_query' })
+    for (const query of [
+      '?status=otro',
+      '?tipo=invalido',
+      '?source=invalido',
+      '?from=2026-02-31',
+      '?to=31-12-2026',
+      '?page=0',
+      '?pageSize=101',
+      '?pageSize=abc',
+      `?q=${'a'.repeat(37)}`,
+    ]) {
+      const invalid = await listReports(app, query, cookie)
+      expect(invalid.status, query).toBe(400)
+      expect(await invalid.json()).toEqual({ error: 'invalid_query' })
+    }
+  })
+
+  it('filtra por tipo, fuente, rango de fechas y búsqueda por ID, y pagina', async () => {
+    const state = makeState()
+    const app = makeApp(state)
+
+    const byType = (await (await listReports(app, '?tipo=comercio', cookie)).json()) as ListBody
+    expect(byType.total).toBe(1)
+    expect(byType.items.map((item) => item.id)).toEqual([reportIdB])
+
+    const bySource = (await (await listReports(app, '?source=press', cookie)).json()) as ListBody
+    expect(bySource.total).toBe(1)
+    expect(bySource.items[0]!.id).toBe(reportIdB)
+
+    const combined = (await (
+      await listReports(app, '?status=visible&source=citizen', cookie)
+    ).json()) as ListBody
+    expect(combined.total).toBe(1)
+    expect(combined.items[0]!.id).toBe(reportIdC)
+
+    const byDate = (await (
+      await listReports(app, '?from=2026-12-29&to=2026-12-30', cookie)
+    ).json()) as ListBody
+    expect(byDate.total).toBe(2)
+    expect(byDate.items.map((item) => item.id)).toEqual([reportIdA, reportIdB])
+
+    const byId = (await (
+      await listReports(app, `?q=${reportIdB.slice(0, 8).toUpperCase()}`, cookie)
+    ).json()) as ListBody
+    expect(byId.total).toBe(1)
+    expect(byId.items[0]!.id).toBe(reportIdB)
+
+    const noMatch = (await (
+      await listReports(app, '?q=ffffffff', cookie)
+    ).json()) as ListBody
+    expect(noMatch).toMatchObject({ total: 0, totalPages: 0, items: [] })
+
+    const page1 = (await (
+      await listReports(app, '?pageSize=1&page=1', cookie)
+    ).json()) as ListBody
+    expect(page1).toMatchObject({ total: 3, page: 1, pageSize: 1, totalPages: 3 })
+    expect(page1.items[0]!.id).toBe(reportIdA)
+
+    const page2 = (await (
+      await listReports(app, '?pageSize=1&page=2', cookie)
+    ).json()) as ListBody
+    expect(page2.items[0]!.id).toBe(reportIdB)
+
+    const page3 = (await (
+      await listReports(app, '?pageSize=1&page=3', cookie)
+    ).json()) as ListBody
+    expect(page3.items[0]!.id).toBe(reportIdC)
   })
 
   it('rechaza cuerpos inválidos en el cambio de estado en lote', async () => {
@@ -293,7 +388,10 @@ describe('cola de moderación admin (F8.7)', () => {
     expect(badId.status).toBe(400)
 
     const tooMany = await updateStatuses(app, {
-      ids: Array.from({ length: 101 }, (_, i) => `44444444-4444-4444-8444-${String(i).padStart(12, '0')}`),
+      ids: Array.from(
+        { length: 101 },
+        (_, i) => `44444444-4444-4444-8444-${String(i).padStart(12, '0')}`,
+      ),
       status: 'visible',
     })
     expect(tooMany.status).toBe(400)

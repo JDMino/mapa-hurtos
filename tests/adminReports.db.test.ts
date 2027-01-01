@@ -38,7 +38,10 @@ type AdminReport = {
 
 type ReportListResponse = {
   items: AdminReport[]
-  count: number
+  total: number
+  page: number
+  pageSize: number
+  totalPages: number
 }
 
 let adminId: string | undefined
@@ -60,10 +63,14 @@ async function clean() {
   await owner`delete from admin_users where email = ${email}`
 }
 
-async function listPending(): Promise<ReportListResponse> {
-  const res = await api.request('/api/admin/reports?status=pending', { headers: { cookie } })
+async function listReports(query = '?status=pending&pageSize=100'): Promise<ReportListResponse> {
+  const res = await api.request(`/api/admin/reports${query}`, { headers: { cookie } })
   expect(res.status).toBe(200)
   return (await res.json()) as ReportListResponse
+}
+
+async function listPending(): Promise<ReportListResponse> {
+  return listReports()
 }
 
 async function insertReport(input: {
@@ -152,7 +159,7 @@ describeDb('cola de moderación admin contra DB real (F8.7)', () => {
 
     const afterInsert = await listPending()
     const ids = afterInsert.items.map((item) => item.id)
-    expect(afterInsert.count - before.count).toBe(2)
+    expect(afterInsert.total - before.total).toBe(2)
     expect(ids).toContain(pendingCitizen)
     expect(ids).toContain(pendingPress)
     expect(ids).not.toContain(visible)
@@ -173,6 +180,34 @@ describeDb('cola de moderación admin contra DB real (F8.7)', () => {
       headers: { cookie },
     })
     expect(invalidQuery.status).toBe(400)
+
+    const todayRows = await owner<{ today: string }[]>`select today_ar()::text as today`
+    const today = todayRows[0]!.today
+    const filtered = await listReports(
+      `?status=pending&tipo=robo_persona&source=citizen&from=${today}&to=${today}` +
+        `&q=${encodeURIComponent(pendingCitizen.slice(0, 8).toUpperCase())}`,
+    )
+    expect(filtered.total).toBe(1)
+    expect(filtered.items.map((item) => item.id)).toEqual([pendingCitizen])
+
+    const noMatch = await listReports('?q=ffffffff-ffff-4fff-8fff-ffffffffffff')
+    expect(noMatch).toMatchObject({ total: 0, totalPages: 0, items: [] })
+
+    const pageOne = await listReports('?status=pending&pageSize=1&page=1')
+    const pageTwo = await listReports('?status=pending&pageSize=1&page=2')
+    expect(pageOne).toMatchObject({ page: 1, pageSize: 1 })
+    expect(pageOne.total).toBeGreaterThanOrEqual(2)
+    expect(pageOne.totalPages).toBe(pageOne.total)
+    expect(pageOne.items).toHaveLength(1)
+    expect(pageTwo.items).toHaveLength(1)
+    expect(pageOne.items[0]!.id).not.toBe(pageTwo.items[0]!.id)
+    expect([pendingCitizen, pendingPress]).toContain(pageOne.items[0]!.id)
+    expect([pendingCitizen, pendingPress]).toContain(pageTwo.items[0]!.id)
+
+    const invalidDate = await api.request('/api/admin/reports?from=2026-02-31', {
+      headers: { cookie },
+    })
+    expect(invalidDate.status).toBe(400)
 
     const invalidStatus = await updateStatuses([pendingCitizen], 'pending')
     expect(invalidStatus.status).toBe(400)

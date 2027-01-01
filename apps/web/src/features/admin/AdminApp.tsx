@@ -5,6 +5,7 @@ import { AdminHomePage } from './AdminHomePage.tsx'
 import { AdminLayout } from './AdminLayout.tsx'
 import { AdminLoginPage } from './AdminLoginPage.tsx'
 import { AdminPendingPage } from './AdminPendingPage.tsx'
+import { AdminReportsPage } from './AdminReportsPage.tsx'
 
 export default function AdminApp() {
   return (
@@ -15,6 +16,7 @@ export default function AdminApp() {
         <Route element={<AdminLayout />}>
           <Route index element={<AdminHomePage />} />
           <Route path="moderacion" element={<AdminPendingPage />} />
+          <Route path="reportes" element={<AdminReportsPage />} />
           <Route path="*" element={<Navigate to="/admin/denegado" replace />} />
         </Route>
       </Route>

@@ -1,6 +1,8 @@
 import type { Hono } from 'hono'
 import { z } from 'zod'
 import {
+  CRIME_TYPES,
+  REPORT_SOURCES,
   REPORT_STATUSES,
   type CrimeType,
   type DenouncedStatus,
@@ -70,6 +72,27 @@ const statusUpdateSchema = z.object({
   status: z.enum(MODERATION_STATUSES),
 })
 
+function isValidIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const date = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+}
+
+const isoDateSchema = z.string().refine(isValidIsoDate)
+const paginationNumber = (max: number) =>
+  z.coerce.number().int().min(1).max(max)
+
+const listQuerySchema = z.object({
+  status: z.enum(REPORT_STATUSES).optional(),
+  tipo: z.enum(CRIME_TYPES).optional(),
+  source: z.enum(REPORT_SOURCES).optional(),
+  from: isoDateSchema.optional(),
+  to: isoDateSchema.optional(),
+  q: z.string().trim().min(1).max(36).optional(),
+  page: paginationNumber(100_000).default(1),
+  pageSize: paginationNumber(100).default(20),
+})
+
 function toIsoDate(value: Date | string): string {
   return value instanceof Date ? value.toISOString().slice(0, 10) : String(value).slice(0, 10)
 }
@@ -106,13 +129,39 @@ export function registerAdminReportsRoutes(app: Hono, deps: AdminReportsDeps = {
   const db = () => deps.db ?? getDb()
 
   app.get('/api/admin/reports', requireAdmin(deps), async (c) => {
-    const statusQuery = c.req.query('status')
-    let status: ReportStatus | null = null
-    if (statusQuery !== undefined) {
-      const parsedStatus = z.enum(REPORT_STATUSES).safeParse(statusQuery)
-      if (!parsedStatus.success) return c.json({ error: 'invalid_query' }, 400)
-      status = parsedStatus.data
-    }
+    const rawQuery = c.req.query()
+    const parsed = listQuerySchema.safeParse({
+      status: rawQuery.status || undefined,
+      tipo: rawQuery.tipo || undefined,
+      source: rawQuery.source || undefined,
+      from: rawQuery.from || undefined,
+      to: rawQuery.to || undefined,
+      q: rawQuery.q?.trim() || undefined,
+      page: rawQuery.page,
+      pageSize: rawQuery.pageSize,
+    })
+    if (!parsed.success) return c.json({ error: 'invalid_query' }, 400)
+
+    const { page, pageSize } = parsed.data
+    const status = parsed.data.status ?? null
+    const crimeType = parsed.data.tipo ?? null
+    const source = parsed.data.source ?? null
+    const from = parsed.data.from ?? null
+    const to = parsed.data.to ?? null
+    const search = parsed.data.q?.toLowerCase() ?? null
+
+    const countRows = await db()<{ total: number }[]>`
+      select count(*)::int as total
+      from reports
+      where (${status}::report_status is null or status = ${status}::report_status)
+        and (${crimeType}::crime_type is null or crime_type = ${crimeType}::crime_type)
+        and (${source}::report_source is null or source = ${source}::report_source)
+        and (${from}::date is null or occurred_on >= ${from}::date)
+        and (${to}::date is null or occurred_on <= ${to}::date)
+        and (${search}::text is null or position(${search} in lower(id::text)) > 0)
+    `
+    const total = Number(countRows[0]?.total ?? 0)
+    const offset = (page - 1) * pageSize
 
     const rows = await db()<ReportRow[]>`
       select
@@ -137,12 +186,23 @@ export function registerAdminReportsRoutes(app: Hono, deps: AdminReportsDeps = {
         created_at
       from reports
       where (${status}::report_status is null or status = ${status}::report_status)
-      order by created_at desc
-      limit 500
+        and (${crimeType}::crime_type is null or crime_type = ${crimeType}::crime_type)
+        and (${source}::report_source is null or source = ${source}::report_source)
+        and (${from}::date is null or occurred_on >= ${from}::date)
+        and (${to}::date is null or occurred_on <= ${to}::date)
+        and (${search}::text is null or position(${search} in lower(id::text)) > 0)
+      order by created_at desc, id desc
+      limit ${pageSize} offset ${offset}
     `
 
     const items = rows.map(normalizeReport)
-    return c.json({ items, count: items.length })
+    return c.json({
+      items,
+      total,
+      page,
+      pageSize,
+      totalPages: Math.ceil(total / pageSize),
+    })
   })
 
   app.post('/api/admin/reports/status', requireAdmin(deps), async (c) => {

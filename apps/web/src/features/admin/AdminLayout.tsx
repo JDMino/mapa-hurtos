@@ -41,6 +41,9 @@ export function AdminLayout() {
             <NavLink to="/admin/moderacion" className={({ isActive }) => linkClass(isActive)}>
               Moderación
             </NavLink>
+            <NavLink to="/admin/reportes" className={({ isActive }) => linkClass(isActive)}>
+              Reportes
+            </NavLink>
             <button
               type="button"
               onClick={() => void handleLogout()}

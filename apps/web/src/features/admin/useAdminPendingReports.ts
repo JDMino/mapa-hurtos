@@ -4,7 +4,8 @@ import { getAdminReports } from './adminApi.ts'
 export function useAdminPendingReports() {
   return useQuery({
     queryKey: ['admin', 'reports', 'pending'],
-    queryFn: ({ signal }) => getAdminReports('pending', signal),
+    queryFn: ({ signal }) =>
+      getAdminReports({ status: 'pending', pageSize: 100 }, signal),
     staleTime: 10_000,
   })
 }

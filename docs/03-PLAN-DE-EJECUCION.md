@@ -178,7 +178,7 @@
 * [x] **F8.5 [AGENTE] Rutas protegidas del front:** guardas, redirección al login, pantalla de acceso denegado, `noindex`.
 * [x] **F8.6 [AGENTE] Dashboard** (`GET /api/admin/stats`): totales, últimas 24 h, pendientes, marcados, bajas abiertas, desglose por tipo y fuente.
 * [x] **F8.7 [AGENTE] Cola de moderación:** lista de `pending` con vista en mapa; aprobar / ocultar / eliminar; acciones en lote.
-* [ ] **F8.8 [AGENTE] Listado de reportes:** filtros (estado, tipo, fecha, fuente), búsqueda por ID, paginación, selección múltiple.
+* [x] **F8.8 [AGENTE] Listado de reportes:** filtros (estado, tipo, fecha, fuente), búsqueda por ID, paginación, selección múltiple.
 * [ ] **F8.9 [AGENTE] Edición de reporte:** campos de catálogo, estado, nota interna y **mover la ubicación** en el mapa (con snap).
 * [ ] **F8.10 [AGENTE] Eliminación:** lógica (`deleted`, con "restaurar") y definitiva con doble confirmación.
 * [ ] **F8.11 [AGENTE] Alta manual de prensa:** URL https obligatoria, fecha y campos de catálogo; `source = 'press'`. Guía en pantalla: no copiar texto de noticias ni cargar nombres.
